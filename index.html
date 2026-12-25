@@ -610,7 +610,8 @@ function renderWork() {
   document.getElementById('ttl').textContent = info.node.ic+' '+info.node.name;
   const bb=document.getElementById('btnBack');
   if(curPath){bb.style.display='inline-flex';bb.onclick=()=>nav(curPath.includes('/')?curPath.slice(0,curPath.lastIndexOf('/')):'');}else bb.style.display='none';
-  const wrap=document.getElementById('wrap'); wrap.textContent='';
+  initDB().then
+    if(!curPath && window.renderDashboard) window.renderDashboard(wrap, p);
   if(info.node.ch && info.node.ch.length){
     const grid=el('div','grid');
     info.node.ch.forEach(ch=>{
@@ -1768,4 +1769,159 @@ async function renderAosrBlankPdfBytes(m, r) {
   }
   return await pdfDoc.save();
 }
-</script></body></html>
+// === ДОПОЛНЕНИЯ: ДАШБОРД, КОНТРОЛЬ СЕРТИФИКАТОВ, РЕДАКТОР ШАПКИ ===
+window.renderDashboard = function(wrap, p) {
+  const rec = p.rec || {};
+  let totalVor = 0, closedVor = 0, aosrAll = 0, aosrOk = 0, remOpen = 0, certAll = 0, certExp = 0;
+  const today = new Date().toISOString().slice(0, 10);
+
+  Object.entries(rec).forEach(([k, arr]) => {
+    if (!Array.isArray(arr)) return;
+    if (k.endsWith('/vor')) {
+      const aosrList = rec[k.replace(/vor$/, 'aosr')] || [];
+      const closedIds = new Set();
+      aosrList.forEach(a => (a.vorRefs || []).forEach(id => closedIds.add(id)));
+      arr.forEach(v => {
+        const vol = parseFloat(v.fact) || parseFloat(v.rd) || 0;
+        totalVor += vol;
+        if (closedIds.has(v.id)) closedVor += vol;
+      });
+    }
+    if (k.endsWith('/aosr')) {
+      aosrAll += arr.length;
+      aosrOk += arr.filter(a => a.status === 'Подписано').length;
+    }
+    if (k.endsWith('/remarks')) {
+      remOpen += arr.filter(r => r.status !== 'Устранено').length;
+    }
+    if (k.endsWith('/certs')) {
+      certAll += arr.length;
+      certExp += arr.filter(c => c.valid && c.valid < today).length;
+    }
+  });
+
+  const pct = totalVor > 0 ? Math.min(100, Math.round((closedVor / totalVor) * 100)) : 0;
+  const box = el('div');
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:20px;';
+
+  const makeStat = (icon, title, val, sub, accent) => {
+    const c = el('div');
+    c.style.cssText = 'background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:6px;';
+    c.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;font-weight:600;color:var(--tx2);">' + title + '</span><span style="font-size:18px;">' + icon + '</span></div>'
+      + '<div style="font-size:22px;font-weight:700;color:' + (accent || 'var(--tx)') + ';">' + val + '</div>'
+      + '<div style="font-size:11.5px;color:var(--tx2);">' + sub + '</div>';
+    return c;
+  };
+
+  box.appendChild(makeStat('📊', 'Выполнение ВОР', pct + '%', 'Закрыто ' + closedVor.toFixed(1) + ' из ' + totalVor.toFixed(1), 'var(--ac)'));
+  box.appendChild(makeStat('📄', 'Акты АОСР', aosrOk + ' / ' + aosrAll, 'Подписано / Всего сформировано', aosrOk > 0 ? 'var(--ok)' : 'var(--tx)'));
+  box.appendChild(makeStat('⚠️', 'Замечания СК', String(remOpen), remOpen > 0 ? 'Требуют устранения' : 'Активных замечаний нет', remOpen > 0 ? '#ef4444' : 'var(--ok)'));
+  box.appendChild(makeStat('📜', 'Сертификаты', String(certAll), certExp > 0 ? '⚠️ Просрочено: ' + certExp : 'Все паспорта действительны', certExp > 0 ? '#ef4444' : 'var(--tx)'));
+  wrap.appendChild(box);
+};
+
+// Автоматическая подсветка просроченных сертификатов в таблице
+const origRenderWork = renderWork;
+renderWork = function() {
+  origRenderWork();
+  if (!curPath || !curPath.endsWith('/certs')) return;
+  const p = db.projs[db.cur], rows = p.rec[curPath] || [];
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  document.querySelectorAll('#wrap tbody tr').forEach((tr, idx) => {
+    const r = rows[idx];
+    if (!r || !r.valid) return;
+    const tds = tr.querySelectorAll('td');
+    const dateTd = tds[3]; // Колонка "Срок действия до"
+    if (!dateTd) return;
+    const badge = document.createElement('span');
+    badge.style.cssText = 'display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:700;';
+    if (r.valid < today) {
+      badge.textContent = 'Просрочен';
+      badge.style.background = 'rgba(239,68,68,0.15)';
+      badge.style.color = '#ef4444';
+    } else if (r.valid <= soon) {
+      badge.textContent = 'Истекает';
+      badge.style.background = 'rgba(245,158,11,0.15)';
+      badge.style.color = '#f59e0b';
+    } else {
+      badge.textContent = 'Действует';
+      badge.style.background = 'rgba(22,163,74,0.15)';
+      badge.style.color = '#16a34a';
+    }
+    dateTd.appendChild(badge);
+  });
+};
+
+// Проверка срока сертификата при прикреплении к АОСР
+const origCpApply = document.getElementById('cpApply').onclick;
+document.getElementById('cpApply').onclick = function() {
+  const p = db.projs[db.cur], picked = (p.rec[getCertPath(curPath)] || []).filter(c => pickCerts.has(c.id));
+  const workEnd = (document.getElementById('f_dateEnd') || {}).value || new Date().toISOString().slice(0, 10);
+  const expiredList = picked.filter(c => c.valid && c.valid < workEnd);
+  if (expiredList.length) {
+    const names = expiredList.map(c => '• ' + (c.mat || 'Материал') + ' (до ' + c.valid + ')').join('\n');
+    if (!confirm('⚠️ Внимание! У выбранных сертификатов срок действия истёк раньше даты окончания работ (' + workEnd + '):\n\n' + names + '\n\nВсё равно прикрепить к АОСР?')) return;
+  }
+  if (origCpApply) origCpApply();
+};
+
+// Полноценное окно редактирования всех реквизитов объекта ("⚙️ Шапка")
+document.getElementById('btnMeta').onclick = function() {
+  const m = getMeta();
+  const fields = [
+    ['shortObj', 'Краткое наименование объекта (для реестров)', true],
+    ['obj', 'Полное наименование и адрес объекта (для АОСР)', true],
+    ['cust', 'Застройщик / Технический заказчик (ОГРН, ИНН, адрес)', true],
+    ['gen', 'Лицо, осуществляющее строительство (ОГРН, ИНН, СРО)', true],
+    ['genShort', 'Краткое наименование генподрядчика', false],
+    ['proj', 'Проектная организация (ОГРН, ИНН, СРО)', true],
+    ['repCust', 'Представитель заказчика (ФИО, должность, приказ)', true],
+    ['repCustSign', 'Подпись заказчика (Должность / ФИО)', false],
+    ['repGen', 'Представитель генподрядчика (ФИО, должность, приказ)', true],
+    ['repGenSign', 'Подпись генподрядчика (Должность / ФИО)', false],
+    ['repSk', 'Представитель стройконтроля (ФИО, должность, приказ)', true],
+    ['repSkSign', 'Подпись стройконтроля (Должность / ФИО)', false],
+    ['repProj', 'Представитель проектировщика (если есть)', true],
+    ['repProjSign', 'Подпись проектировщика (Должность / ФИО)', false],
+    ['repWork', 'Представитель лица, выполнившего работы', true],
+    ['repWorkSign', 'Подпись исполнителя работ (Должность / ФИО)', false],
+    ['rdCipher', 'Шифр проектной / рабочей документации и ГИП', true],
+    ['norms', 'Нормативные документы (СП, ГОСТ)', false],
+    ['copies', 'Количество экземпляров акта', false]
+  ];
+
+  document.getElementById('mTtl').textContent = '⚙️ Реквизиты объекта и участников строительства';
+  const b = document.getElementById('mBd');
+  b.className = 'mbd cols';
+  b.textContent = '';
+
+  fields.forEach(([key, label, isFull]) => {
+    const g = el('div', 'fg' + (isFull ? ' full' : ''));
+    g.appendChild(el('label', '', label));
+    const inp = isFull ? el('textarea') : el('input');
+    if (isFull) inp.rows = 2;
+    inp.id = 'meta_' + key;
+    inp.value = m[key] || '';
+    g.appendChild(inp);
+    b.appendChild(g);
+  });
+
+  const saveBtn = document.getElementById('mSave');
+  saveBtn.textContent = 'Сохранить реквизиты';
+  saveBtn.onclick = () => {
+    const nextMeta = Object.assign({}, m);
+    fields.forEach(([key]) => {
+      const elInp = document.getElementById('meta_' + key);
+      if (elInp) nextMeta[key] = elInp.value.trim();
+    });
+    db.projs[db.cur].meta = nextMeta;
+    save();
+    saveBtn.textContent = 'Сохранить';
+    document.getElementById('modBg').classList.remove('open');
+    alert('Реквизиты объекта сохранены и будут подставляться во все новые АОСР и реестры.');
+  };
+  document.getElementById('modBg').classList.add('open');
+};
+
+      </script></body></html>
