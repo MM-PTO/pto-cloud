@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html data-theme="dark"><head><title>PTO Cloud — Рабочее пространство инженера ПТО</title><meta charset="UTF-8"><style>
+    :root{--bg:#f1f5f9;--sb:#0b1220;--sbs:#1a2436;--sbb:#2a3850;--ac:#2563eb;--acs:#eff6ff;--card:#fff;--bd:#e2e8f0;--tx:#0f172a;--tx2:#64748b;--ok:#16a34a;--surf:#f8fafc;}
+    [data-theme="dark"]{--bg:#0a0f1c;--card:#131a2a;--bd:#1f2a3d;--tx:#e2e8f0;--tx2:#94a3b8;--ac:#3b82f6;--acs:#1e2a45;--surf:#0e1729;}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,sans-serif;}
+    body{display:flex;height:100vh;background:var(--bg);color:var(--tx);overflow:hidden;font-size:13px;}
+    .sb{width:310px;min-width:310px;background:var(--sb);color:#f8fafc;display:flex;flex-direction:column;border-right:1px solid #1a2436;}
+    .sbh{padding:15px;border-bottom:1px solid #1a2436;}
+    .brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:14.5px;}
+    .pbox{display:flex;gap:6px;background:var(--sbs);padding:5px 8px;border-radius:8px;border:1px solid var(--sbb);}
+    .pbox select{flex:1;min-width:0;background:transparent;border:none;color:#fff;font-size:12.5px;outline:none;cursor:pointer;}
+    .pbox select option{background:#0b1220;}
+    .bic{background:#2a3850;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:11.5px;font-weight:600;cursor:pointer;}
+    .bic:hover{background:var(--ac);}
+    .tree{flex:1;overflow-y:auto;padding:10px 8px;}
+    .tr{display:flex;align-items:center;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12.5px;color:#94a3b8;margin-bottom:2px;}
+    .tr:hover{background:rgba(255,255,255,.06);color:#fff;}
+    .tr.act{background:var(--ac);color:#fff;font-weight:600;}
+    .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .ar{width:15px;font-size:9px;transition:transform .2s;display:inline-block;}
+    .ar.open{transform:rotate(90deg);} .ar.hid{visibility:hidden;}
+    .tch{padding-left:12px;display:none;border-left:1px solid #1a2436;margin-left:7px;} .tch.open{display:block;}
+    .sbf{padding:10px 14px;border-top:1px solid #1a2436;display:flex;gap:6px;}
+    .bf{flex:1;padding:7px;font-size:11.5px;background:var(--sbs);color:#cbd5e1;border:1px solid var(--sbb);border-radius:8px;cursor:pointer;}
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+    .top{background:var(--card);padding:14px 26px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:12px;}
+    .bc{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:var(--tx2);margin-bottom:4px;}
+    .bcl{cursor:pointer;padding:2px 5px;border-radius:4px;} .bcl:hover{background:var(--bd);color:var(--tx);}
+    .ttl{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px;}
+    .wrap{flex:1;overflow-y:auto;padding:20px 26px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+    .fcard{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:115px;transition:.15s;}
+    .fcard:hover{border-color:var(--ac);transform:translateY(-2px);}
+    .ftop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+    .fic{width:38px;height:38px;border-radius:9px;background:var(--acs);display:flex;align-items:center;justify-content:center;font-size:19px;}
+    .fbg{font-size:11px;font-weight:600;color:var(--tx2);background:var(--surf);padding:2px 8px;border-radius:99px;}
+    .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+    .srch{padding:8px 12px;border:1px solid var(--bd);border-radius:8px;width:230px;background:var(--card);color:var(--tx);outline:none;}
+    .sel{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);}
+    .btn{padding:8px 13px;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+    .bp{background:var(--ac);color:#fff;} .bg{background:var(--ok);color:#fff;} .bo{background:var(--card);border:1px solid var(--bd);color:var(--tx);}
+    .tw{background:var(--card);border:1px solid var(--bd);border-radius:10px;overflow:auto;}
+    table{width:100%;border-collapse:collapse;}
+    th{background:var(--surf);text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--bd);}
+    td{padding:9px 12px;border-bottom:1px solid var(--bd);font-size:12.5px;vertical-align:top;}
+    tr.sel td{background:var(--acs);}
+    .bdg{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#e2e8f0;color:#334155;}
+    .bdg.ok{background:#dcfce7;color:#15803d;}
+    .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;margin:2px;}
+    .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+    .acard{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:165px;}
+    .acard:hover{border-color:var(--ac);}
+    .ahd,.aft{display:flex;align-items:center;gap:4px;} .sp{flex:1;}
+    .mbtn{background:var(--surf);border:none;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:12px;}
+    .mbg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:99;padding:16px;}
+    .mbg.open{display:flex;}
+    .mod{background:var(--card);width:720px;max-width:96vw;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;max-height:88vh;}
+    .mhd{padding:13px 18px;background:var(--surf);border-bottom:1px solid var(--bd);font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+    .mbd{padding:16px 18px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1;}
+    .mbd.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;} .mbd.cols .full{grid-column:1/-1;}
+    .fg{display:flex;flex-direction:column;gap:4px;} .fg label{font-size:11.5px;font-weight:600;color:var(--tx2);}
+    .fg input,.fg select,.fg textarea{padding:8px 10px;border:1px solid var(--bd);border-radius:7px;font-size:13px;background:var(--card);color:var(--tx);font-family:inherit;}
+    .mft{padding:12px 18px;background:var(--surf);border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:8px;}
+    .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:48vh;overflow-y:auto;}
+    .citem{border:2px solid var(--bd);border-radius:8px;padding:8px;cursor:pointer;font-size:12px;}
+    .citem.sel{border-color:var(--ac);background:var(--acs);}
+  </style></head><body><aside class="sb"><div class="sbh"><div class="brand"><span>🔵 PTO Cloud (ОВиК / ВК)</span><button class="bic" id="btnMeta">⚙️ Шапка</button></div><div class="pbox"><select id="pSel"><option value="p1">ГБОУ Школа №1223 (ул. Михалковская, 13А)</option></select><button class="bic" id="btnNew">+ Новый</button></div></div><div class="tree" id="tree"></div><div class="sbf"><button class="bf" id="btnExp">💾 Бэкап</button><button class="bf" id="btnImp">📂 Загрузить</button><input id="impF" type="file" accept=".json" style="display: none;"></div></aside><main class="main"><div class="top"><div><div class="bc" id="bc"><span class="bcl">🏗️ ГБОУ Школа №1223 (ул. Михалковская, 13А)</span></div><div class="ttl"><button class="btn bo" id="btnBack" style="display: none;">← Назад</button><span id="ttl">🏗️ ГБОУ Школа №1223 (ул. Михалковская, 13А)</span></div></div><div style="display: flex; gap: 8px;"><button class="btn bo" id="btnInv">📋 Опись ИД</button><button class="btn bg" id="btnZip">📦 Собрать ИД</button><button class="btn bo" id="btnTheme">🌙</button></div></div><div class="wrap" id="wrap"></div></main><div class="mbg" id="modBg"><div class="mod"><div class="mhd"><span id="mTtl">📦 Сборка единого PDF-комплекта ИД</span><button id="mClose" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; font-size: 20px; cursor: pointer;">×</button></div><div class="mbd" id="mBd"><label style="font-weight: 700;">1. Выберите АОСР (если скан PDF не загружен, бланк сформируется автоматически):</label><div style="max-height: 175px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; background: var(--surf); display: flex; flex-direction: column; gap: 5px;"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📄 АОСР №ОВ-1 — Монтаж систем вентиляции (В1): Стакан монтажный но [Авто-бланк, Серт: 0]</span></label></div><label style="font-weight: 700; margin-top: 6px;">2. Выберите Исполнительную схему (PDF):</label><div style="max-height: 155px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; background: var(--surf); display: flex; flex-direction: column; gap: 5px;"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📐 Схема №П7 аксонометрия-Лист1 (П7)</span></label><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📐 Схема №П8 аксонометрия-Лист1 (П8)</span></label></div></div><div class="mft"><button class="btn bo" id="mCancel">Отмена</button><button class="btn bp" id="mSave">Сохранить</button></div></div></div><div class="mbg" id="cpBg" style="z-index: 110;"><div class="mod"><div class="mhd"><span id="cpTtl">📎 Выбор сертификатов текущего раздела</span><button id="cpClose" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; font-size: 20px; cursor: pointer;">×</button></div><div class="mbd" id="cpBd"><div class="cgrid" id="cpGrid"></div></div><div class="mft"><button class="btn bo" id="cpCancel">Отмена</button><button class="btn bp" id="cpApply">✓ Применить</button></div></div></div><script>
+function ensurePdfLib() {
+  return new Promise((res, rej) => {
+    if (window.PDFLib) return res(window.PDFLib);
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com';
+    s.onload = () => res(window.PDFLib);
+    s.onerror = () => rej(new Error('Не удалось загрузить библиотеку PDF-Lib. Проверьте интернет.'));
+    document.head.appendChild(s);
+  });
+}
+
+async function createRegistryPdfBytes(m, itemsList) {
+  const { PDFDocument } = await ensurePdfLib();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1240; canvas.height = 1754;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000000';
+
+  const wrapText = (text, x, y, maxW, lineH) => {
+    const words = String(text || '').split(' ');
+    let line = '', curY = y;
+    for (let n = 0; n < words.length; n++) {
+      const test = line + words[n] + ' ';
+      if (ctx.measureText(test).width > maxW && n > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words[n] + ' '; curY += lineH;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, curY);
+    return curY + lineH;
+  };
+
+  ctx.font = 'bold 22px "Times New Roman", serif';
+  let y = wrapText(m.shortObj || m.obj, 80, 90, 1080, 28) + 15;
+  ctx.font = 'bold 26px "Times New Roman", serif';
+  ctx.fillText('РЕЕСТР ИСПОЛНИТЕЛЬНОЙ ДОКУМЕНТАЦИИ', 310, y);
+  y += 45;
+
+  const cols = new Array(60, 240, 560, 200, 100);
+  const headers = new Array('№', 'Вид документа', 'Наименование / Материал', 'Номер и дата', 'Листов');
+  ctx.font = 'bold 18px "Times New Roman", serif';
+  let x = 70;
+  headers.forEach((h, i) => {
+    ctx.strokeRect(x, y, cols.at(i), 42);
+    ctx.fillText(h, x + 8, y + 27);
+    x += cols.at(i);
+  });
+  y += 42;
+
+  ctx.font = '17px "Times New Roman", serif';
+  itemsList.forEach((row, idx) => {
+    const lines = Math.max(1, Math.ceil(String(row.name||'').length / 45));
+    const rh = Math.max(36, lines * 22 + 12);
+    if (y + rh > 1650) return;
+    let cx = 70;
+    const vals = new Array(String(idx + 1), row.type, row.name, row.numDate, String(row.pages || 1));
+    vals.forEach((v, i) => {
+      ctx.strokeRect(cx, y, cols.at(i), rh);
+      wrapText(v, cx + 8, y + 23, cols.at(i) - 14, 21);
+      cx += cols.at(i);
+    });
+    y += rh;
+  });
+
+  const pngData = canvas.toDataURL('image/png');
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage(new Array(595.28, 841.89));
+  const pngImg = await pdfDoc.embedPng(pngData);
+  page.drawImage(pngImg, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  return await pdfDoc.save();
+}
+
+function openMergedPdfBuilder() {
+  const p = db.projs[db.cur], rec = p.rec || {};
+  const allAosr = new Array(), allSchemes = new Array();
+  Object.entries(rec).forEach(pair => {
+    const k = pair.at(0), arr = pair.at(1);
+    if (!Array.isArray(arr)) return;
+    if (k.endsWith('/aosr')) arr.forEach(a => allAosr.push({path: k, item: a}));
+    if (k.endsWith('/schemes/pdf')) arr.forEach(s => allSchemes.push({path: k, item: s}));
+  });
+
+  document.getElementById('mTtl').textContent = '📦 Сборка единого PDF-комплекта ИД';
+  const b = document.getElementById('mBd'); b.className = 'mbd'; b.textContent = '';
+
+  const l1 = el('label', '', '1. Выберите АОСР (сертификаты и реестр подтянутся из них автоматически):');
+  l1.style.fontWeight = '700'; b.appendChild(l1);
+  const boxA = el('div'); boxA.style.cssText = 'max-height:170px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--surf);display:flex;flex-direction:column;gap:5px;';
+  const chkAosr = new Array();
+  if (!allAosr.length) boxA.appendChild(el('div', '', 'Нет созданных АОСР'));
+  allAosr.forEach(obj => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox';
+    if (curPath && obj.path.startsWith(curPath)) cb.checked = true;
+    chkAosr.push({cb, obj});
+    const pdfCnt = getFiles(obj.item, 'pdf').length;
+    const certCnt = (obj.item.certRefs || new Array()).length;
+    row.appendChild(cb);
+    row.appendChild(el('span', '', '📄 АОСР №' + (obj.item.num||'б/н') + ' — ' + (obj.item.work||'').slice(0,55) + ' [PDF: ' + pdfCnt + ', Серт: ' + certCnt + ']'));
+    boxA.appendChild(row);
+  });
+  b.appendChild(boxA);
+
+  const l2 = el('label', '', '2. Выберите Исполнительную схему (PDF):');
+  l2.style.cssText = 'font-weight:700;margin-top:6px;'; b.appendChild(l2);
+  const boxS = el('div'); boxS.style.cssText = 'max-height:150px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--surf);display:flex;flex-direction:column;gap:5px;';
+  const chkSch = new Array();
+  if (!allSchemes.length) boxS.appendChild(el('div', '', 'Нет загруженных схем PDF'));
+  allSchemes.forEach(obj => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox';
+    chkSch.push({cb, obj});
+    const pdfCnt = getFiles(obj.item, 'pdf').length;
+    row.appendChild(cb);
+    row.appendChild(el('span', '', '📐 Схема №' + (obj.item.num||'б/н') + ' (' + (obj.item.sys||'—') + ') [PDF: ' + pdfCnt + ']'));
+    boxS.appendChild(row);
+  });
+  b.appendChild(boxS);
+
+  const note = el('div', '', 'Порядок страниц в итоговом PDF: 1) Реестр → 2) Скан АОСР → 3) Паспорта и сертификаты → 4) Исполнительная схема.');
+  note.style.cssText = 'font-size:11.5px;color:var(--tx2);padding:4px 0;';
+  b.appendChild(note);
+
+  const saveBtn = document.getElementById('mSave'); saveBtn.textContent = '⬇️ Склеить и скачать PDF';
+  saveBtn.onclick = async () => {
+    const selA = chkAosr.filter(x => x.cb.checked).map(x => x.obj);
+    const selS = chkSch.filter(x => x.cb.checked).map(x => x.obj);
+    if (!selA.length && !selS.length) return alert('Выберите хотя бы один АОСР или схему!');
+
+    saveBtn.textContent = '⏳ Склейка PDF...';
+    try {
+      const { PDFDocument } = await ensurePdfLib();
+      const mergedPdf = await PDFDocument.create();
+      const regItems = new Array();
+      const aosrBuffers = new Array(), certBuffers = new Array(), schBuffers = new Array();
+      const addedCertIds = new Set();
+
+      const appendPdfFile = async (fileId, targetArr) => {
+        const fb = await getBlobBytes(fileId);
+        if (!fb) return 0;
+        try {
+          const srcDoc = await PDFDocument.load(fb.bytes, { ignoreEncryption: true });
+          const pages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+          targetArr.push({ pages, count: pages.length });
+          return pages.length;
+        } catch(e) {
+          console.warn('Пропущен файл (не PDF):', fb.name);
+          return 0;
+        }
+      };
+
+      for (const aObj of selA) {
+        const a = aObj.item;
+        let aPages = 0;
+        for (const pf of getFiles(a, 'pdf')) aPages += await appendPdfFile(pf.id, aosrBuffers);
+        regItems.push({ type: 'АОСР', name: a.work || 'Скрытые работы', numDate: '№' + (a.num||'б/н') + ' от ' + (a.date||'—'), pages: aPages || 1 });
+
+        const certList = rec[getCertPath(aObj.path)] || new Array();
+        for (const cr of (a.certRefs || new Array())) {
+          if (addedCertIds.has(cr.id)) continue;
+          addedCertIds.add(cr.id);
+          const fc = certList.find(x => x.id === cr.id) || cr;
+          let cPages = 0;
+          if (fc && fc.pdfFiles) {
+            for (const cf of getFiles(fc, 'pdf')) cPages += await appendPdfFile(cf.id, certBuffers);
+          }
+          regItems.push({ type: 'Сертификат / Паспорт', name: fc.mat || 'Материал', numDate: '№' + (fc.num||'б/н') + (fc.valid ? ' до ' + fc.valid : ''), pages: cPages || 1 });
+        }
+      }
+
+      for (const sObj of selS) {
+        const s = sObj.item;
+        let sPages = 0;
+        for (const sf of getFiles(s, 'pdf')) sPages += await appendPdfFile(sf.id, schBuffers);
+        regItems.push({ type: 'Исп. схема', name: s.sys || 'Исполнительная схема', numDate: '№' + (s.num||'б/н'), pages: sPages || 1 });
+      }
+
+      const regBytes = await createRegistryPdfBytes(getMeta(), regItems);
+      const regDoc = await PDFDocument.load(regBytes);
+      const regPages = await mergedPdf.copyPages(regDoc, regDoc.getPageIndices());
+      regPages.forEach(pg => mergedPdf.addPage(pg));
+
+      aosrBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+      certBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+      schBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+
+      const finalBytes = await mergedPdf.save();
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(new Array(finalBytes), { type: 'application/pdf' }));
+      const nameTag = selA.length === 1 ? 'АОСР_' + (selA.at(0).item.num || 'акт') : 'Комплект_ИД';
+      a.download = nameTag.replace(/[\\/:*?"<>|]/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+
+      saveBtn.textContent = 'Сохранить';
+      document.getElementById('modBg').classList.remove('open');
+    } catch (err) {
+      alert('Ошибка сборки PDF: ' + err.message);
+      saveBtn.textContent = '⬇️ Склеить и скачать PDF';
+    }
+  };
+  document.getElementById('modBg').classList.add('open');
+}
+
+
+function exportExcelInventory() {
+  const p = db.projs[db.cur], rows = new Array();
+  Object.entries(p.rec || {}).forEach(pair => {
+    const k = pair.at(0), arr = pair.at(1);
+    if (!curPath || k.startsWith(curPath)) {
+      arr.forEach(x => rows.push(new Array(k, x.num || x.cipher || 'б/н', x.date || '—', x.work || x.name || x.mat || x.sys || '—', x.status || '—')));
+    }
+  });
+  const doc = document.implementation.createHTMLDocument('Опись ИД'), tbl = doc.createElement('table');
+  tbl.style.cssText = 'border-collapse:collapse;font-family:"Times New Roman",serif;font-size:10pt;';
+  new Array(new Array('№','Раздел','Номер','Дата','Наименование / Содержание','Статус'), ...rows.map((rw,i)=>new Array(String(i+1),...rw))).forEach((rw, idx) => {
+    const tr = doc.createElement('tr');
+    rw.forEach(v => {
+      const td = doc.createElement(idx===0 ? 'th' : 'td');
+      td.style.cssText = 'border:0.75pt solid #000;padding:4px;' + (idx===0 ? 'background:#f1f5f9;font-weight:bold;' : '');
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+  doc.body.appendChild(tbl);
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(new Array(String.fromCharCode(65279) + doc.documentElement.outerHTML), {type:'application/vnd.ms-excel;charset=utf-8'}));
+  a.download = 'Опись_ИД_' + new Date().toISOString().slice(0,10) + '.xls';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+
+function makeZipBlob(files) {
+  const crcTbl = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTbl[i] = c; }
+  const crc32 = buf => { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTbl[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder(), localParts = new Array(), centralParts = new Array(); let offset = 0;
+  files.forEach(f => {
+    const nb = enc.encode(f.name.replace(/\\/g, '/')), data = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data), crc = crc32(data);
+    const lHdr = new Uint8Array(30 + nb.length), lv = new DataView(lHdr.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true); lv.setUint32(14,crc,true); lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true); lv.setUint16(26,nb.length,true); lHdr.set(nb,30);
+    localParts.push(lHdr, data);
+    const cHdr = new Uint8Array(46 + nb.length), cv = new DataView(cHdr.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,0x0800,true); cv.setUint32(16,crc,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true); cv.setUint16(28,nb.length,true); cv.setUint32(42,offset,true); cHdr.set(nb,46);
+    centralParts.push(cHdr); offset += lHdr.length + data.length;
+  });
+  const cSize = centralParts.reduce((s,a)=>s+a.length,0), eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true); ev.setUint32(12,cSize,true); ev.setUint32(16,offset,true);
+  return new Blob(new Array(...localParts, ...centralParts, eocd), {type:'application/zip'});
+}
+function getBlobBytes(fileId) {
+  return new Promise(res => {
+    if (!idb || !fileId) return res(null);
+    const req = idb.transaction('files','readonly').objectStore('files').get(fileId);
+    req.onsuccess = async () => { if (!req.result) return res(null); res({name:req.result.name||fileId, bytes:new Uint8Array(await req.result.arrayBuffer())}); };
+    req.onerror = () => res(null);
+  });
+}
+function getSysBranches() {
+  const res = new Array();
+  const walk = (items, base, trail) => items.forEach(it => {
+    const p = base ? base + '/' + it.id : it.id, t = trail ? trail + ' → ' + it.name : it.name;
+    if (it.ch && it.ch.some(c => c.id === 'aosr')) res.push({path:p, title:t, short:it.name});
+    else if (it.ch) walk(it.ch, p, t);
+  });
+  walk(TREE, '', ''); return res;
+}
+function buildAosrXlsBytes(m, r) {
+  const doc = document.implementation.createHTMLDocument('АОСР'), tbl = doc.createElement('table'); tbl.style.cssText = 'border-collapse:collapse;width:720px;font-family:"Times New Roman",serif;font-size:10pt;';
+  const add = (t, b=false) => { const tr=doc.createElement('tr'), td=doc.createElement('td'); td.style.cssText=(b?'border-bottom:0.75pt solid #000;':'font-weight:bold;padding-top:4px;'); td.textContent=t; tr.appendChild(td); tbl.appendChild(tr); };
+  add('Объект капитального строительства: '+m.obj,true); add('Застройщик / Заказчик: '+m.cust,true); add('Лицо, осуществляющее строительство: '+m.gen,true);
+  add('АКТ освидетельствования скрытых работ № '+(r.num||'_____')+' от '+fmtDateRu(r.date));
+  add('1. К освидетельствованию предъявлены работы:'); add(r.work,true);
+  add('2. Работы выполнены по ПД:'); add(m.rdCipher,true);
+  add('3. Применены материалы:'); add(r.certs,true);
+  add('4. Предъявлены документы:'); add(r.schemesDoc||'Исполнительная схема № 1',true);
+  add('5. Даты: начала '+fmtDateRu(r.dateStart||r.date)+' — окончания '+fmtDateRu(r.dateEnd||r.date),true);
+  add('6. Работы выполнены в соответствии с:'); add(m.rdCipher+' '+m.norms,true);
+  add('7. Разрешается производство последующих работ:'); add(r.nextWork,true);
+  new Array(m.repCustSign,m.repGenSign,m.repSkSign,m.repWorkSign).forEach(s=>{const pts=(s||'|').split('|');add((pts.at(0)||'')+' ________________ / '+(pts.at(1)||'')+' /');});
+  doc.body.appendChild(tbl);
+  return new TextEncoder().encode(String.fromCharCode(65279) + doc.documentElement.outerHTML);
+}
+function openMergedPdfBuilder() {
+  const branches = getSysBranches();
+  document.getElementById('mTtl').textContent = '📦 Сборка комплекта ИД (ZIP-архив)';
+  const b = document.getElementById('mBd'); b.className = 'mbd'; b.textContent = '';
+  const box = el('div'); box.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--surf);';
+  const chks = new Array();
+  branches.forEach(br => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox'; if (curPath && curPath.startsWith(br.path)) cb.checked = true;
+    chks.push({cb, br}); row.appendChild(cb); row.appendChild(el('span','',br.title)); box.appendChild(row);
+  });
+  b.appendChild(box);
+  const saveBtn = document.getElementById('mSave'); saveBtn.textContent = '⬇️ Скачать ZIP';
+  saveBtn.onclick = async () => {
+    const picked = chks.filter(x => x.cb.checked).map(x => x.br);
+    if (!picked.length) return alert('Выберите хотя бы одну систему!');
+    saveBtn.textContent = '⏳ Сборка...';
+    const p = db.projs[db.cur], m = getMeta(), zipFiles = new Array(), regRows = new Array(), addedCerts = new Set();
+    const safe = s => String(s||'file').replace(/[\\/:*?"<>|]/g, '_').trim();
+    for (const br of picked) {
+      const root = picked.length > 1 ? safe(br.short) + '/' : '';
+      const certList = p.rec[getCertPath(br.path)] || new Array();
+      for (const a of (p.rec[br.path + '/aosr'] || new Array())) {
+        zipFiles.push({name: root + '01_АОСР/АОСР_' + safe(a.num||a.id) + '.xls', data: buildAosrXlsBytes(m, a)});
+        for (const pf of getFiles(a, 'pdf')) { const fb = await getBlobBytes(pf.id); if (fb) zipFiles.push({name: root + '01_АОСР/' + safe(fb.name), data: fb.bytes}); }
+        regRows.push(new Array(br.short, 'АОСР', a.num||'б/н', a.date||'', a.work||'', 'В комплекте'));
+        for (const cr of (a.certRefs || new Array())) {
+          if (addedCerts.has(cr.id)) continue; addedCerts.add(cr.id);
+          const fc = certList.find(x => x.id === cr.id);
+          if (fc) {
+            for (const cf of getFiles(fc, 'pdf')) { const fb = await getBlobBytes(cf.id); if (fb) zipFiles.push({name: root + '03_Паспорта_и_сертификаты/' + safe(fb.name), data: fb.bytes}); }
+            regRows.push(new Array(br.short, 'Паспорт / Сертификат', fc.num||'б/н', fc.valid||'', fc.mat||'', 'В комплекте'));
+          }
+        }
+      }
+      for (const s of (p.rec[br.path + '/schemes/pdf'] || new Array()).concat(p.rec[br.path + '/schemes/dwg'] || new Array())) {
+        for (const sf of getFiles(s, 'pdf').concat(getFiles(s, 'dwg'))) { const fb = await getBlobBytes(sf.id); if (fb) zipFiles.push({name: root + '02_Исполнительные_схемы/' + safe(fb.name), data: fb.bytes}); }
+        regRows.push(new Array(br.short, 'Исп. схема', s.num||'б/н', '—', s.sys||'', 'В комплекте'));
+      }
+      for (const t of (p.rec[br.path + '/tests'] || new Array())) {
+        for (const tf of getFiles(t, 'pdf')) { const fb = await getBlobBytes(tf.id); if (fb) zipFiles.push({name: root + '04_Акты_испытаний/' + safe(fb.name), data: fb.bytes}); }
+        regRows.push(new Array(br.short, t.kind||'Акт испытаний', t.num||'б/н', t.date||'', t.sys||'', 'В комплекте'));
+      }
+    }
+    const doc = document.implementation.createHTMLDocument('Реестр'), tbl = doc.createElement('table'); tbl.style.borderCollapse = 'collapse';
+    new Array(new Array('№','Система','Документ','Номер','Дата','Наименование','Статус'), ...regRows.map((rw,i)=>new Array(String(i+1),...rw))).forEach(rw=>{
+      const tr=doc.createElement('tr'); rw.forEach(v=>{const td=doc.createElement('td');td.style.border='0.75pt solid #000';td.style.padding='4px';td.textContent=v;tr.appendChild(td);}); tbl.appendChild(tr);
+    });
+    doc.body.appendChild(tbl);
+    zipFiles.unshift({name:'00_Реестр_комплекта_ИД.xls', data:new TextEncoder().encode(String.fromCharCode(65279) + doc.documentElement.outerHTML)});
+    const a = el('a'); a.href = URL.createObjectURL(makeZipBlob(zipFiles));
+    a.download = 'Комплект_ИД_' + (picked.length===1 ? safe(picked.at(0).short) : picked.length+'_систем') + '_' + new Date().toISOString().slice(0,10) + '.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    saveBtn.textContent = 'Сохранить'; document.getElementById('modBg').classList.remove('open');
+  };
+  document.getElementById('modBg').classList.add('open');
+}
+
+
+const FMT = (b, p, d) => new Array({id:'pdf',name:p,ic:'📄',type:b+'_pdf'},{id:'dwg',name:d,ic:'📐',type:b+'_dwg'});
+const LEAVES = () => new Array(
+  {id:'aosr',name:'1) АОСР',ic:'📄',desc:'Акты освидетельствования скрытых работ',type:'aosr_pdf'},
+  {id:'schemes',name:'2) Исполнительные схемы',ic:'📐',desc:'Схемы PDF и DWG',ch:FMT('schemes','1) Схемы PDF','2) Схемы DWG')},
+  {id:'vor',name:'3) ВОР',ic:'📊',desc:'Ведомость объёмов работ',type:'vor'},
+  {id:'remarks',name:'4) Замечания',ic:'⚠️',desc:'Предписания стройконтроля',type:'remarks'},
+  {id:'tests',name:'5) Акты испытаний',ic:'🧪',desc:'Гидравлические и индивидуальные испытания',type:'tests'}
+);
+const TREE = new Array(
+  {id:'rd',name:'Рабочая документация',ic:'📘',desc:'Комплекты РД',ch:FMT('rd','1) РД — файлы PDF','2) РД — файлы DWG')},
+  {id:'id',name:'Исполнительная документация',ic:'📁',desc:'Комплекты ИД по системам',ch:new Array(
+    {id:'vent',name:'Вентиляция',ic:'🌬️',desc:'Общеобменная и противодымная вентиляция',ch:new Array(
+      {id:'certs',name:'📜 Реестр паспортов и сертификатов',ic:'📜',desc:'Паспорта и сертификаты на вентиляцию',type:'certs_pdf'},
+      {id:'general',name:'Общеобменная вентиляция',ic:'🏢',desc:'Вытяжные, приточные, естественная',ch:new Array(
+        {id:'exhaust',name:'1) Вытяжные системы',ic:'🌀',ch:LEAVES()},
+        {id:'supply',name:'2) Приточные системы',ic:'💨',ch:LEAVES()},
+        {id:'natural',name:'3) Системы естественной вентиляции',ic:'🍃',ch:LEAVES()}
+      )},
+      {id:'smoke',name:'Противодымная вентиляция',ic:'🔥',desc:'Дымоудаление и подпор',ch:new Array(
+        {id:'smoke_ex',name:'1) Вытяжная (ДВ)',ic:'🌪️',ch:LEAVES()},
+        {id:'smoke_sup',name:'2) Приточная (ДП)',ic:'🛡️',ch:LEAVES()}
+      )}
+    )},
+    {id:'heat_itp',name:'Отопление и теплоснабжение',ic:'🌡️',desc:'Отопление (ОВ), теплоснабжение и ИТП',ch:new Array(
+      {id:'certs',name:'📜 Реестр паспортов и сертификатов',ic:'📜',desc:'Паспорта и сертификаты на ОВ и ИТП',type:'certs_pdf'},
+      {id:'heating',name:'Отопление (ОВ)',ic:'🔥',ch:LEAVES()},
+      {id:'itp',name:'Теплоснабжение и ИТП (ТС/ТМ)',ic:'⚙️',ch:LEAVES()}
+    )},
+    {id:'vk',name:'Водоснабжение и канализация (ВК)',ic:'💧',desc:'Системы В1, Т3/Т4, К1, К2',ch:new Array(
+      {id:'certs',name:'📜 Реестр паспортов и сертификатов',ic:'📜',desc:'Паспорта и сертификаты на ВК',type:'certs_pdf'},
+      ...LEAVES()
+    )}
+  )}
+);
+const SCHEMAS = {
+  rd_pdf:new Array({k:'cipher',l:'Шифр',t:'text'},{k:'name',l:'Наименование',t:'text'},{k:'pdf',l:'Файлы PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В производство работ','Корректировка','Аннулирован')},{k:'date',l:'Дата',t:'date'}),
+  rd_dwg:new Array({k:'cipher',l:'Шифр',t:'text'},{k:'name',l:'Наименование',t:'text'},{k:'dwg',l:'Файлы DWG',t:'dwg',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В производство работ','Корректировка','Аннулирован')},{k:'date',l:'Дата',t:'date'}),
+  certs_pdf:new Array({k:'num',l:'№ Сертификата / Паспорта',t:'text'},{k:'mat',l:'Материал / Оборудование',t:'text'},{k:'valid',l:'Срок действия',t:'date'},{k:'org',l:'Поставщик',t:'text'},{k:'pdf',l:'Скан PDF',t:'pdf',full:true}),
+  aosr_pdf:new Array({k:'num',l:'№ акта',t:'text'},{k:'date',l:'Дата акта',t:'date'},{k:'dateStart',l:'5. Начало работ',t:'date'},{k:'dateEnd',l:'5. Окончание работ',t:'date'},{k:'work',l:'1. Предъявленные работы',t:'textarea',full:true},{k:'certs',l:'3. Материалы и сертификаты',t:'textarea',full:true},{k:'schemesDoc',l:'4. Исполнительные схемы',t:'text'},{k:'nextWork',l:'7. Последующие работы',t:'textarea',full:true},{k:'regText',l:'Реестр №1 (Материал | Документ | № | Дата | Орг. | Стр.)',t:'textarea',full:true},{k:'pdf',l:'Скан акта PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')}),
+  schemes_pdf:new Array({k:'num',l:'№ Схемы',t:'text'},{k:'sys',l:'Система / Участок',t:'text'},{k:'dev',l:'Отклонения от РД',t:'text'},{k:'pdf',l:'Схемы PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')}),
+  schemes_dwg:new Array({k:'num',l:'№ Схемы',t:'text'},{k:'sys',l:'Система / Участок',t:'text'},{k:'dev',l:'Отклонения от РД',t:'text'},{k:'dwg',l:'Чертежи DWG',t:'dwg',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')}),
+  vor:new Array({k:'sys',l:'Система',t:'text'},{k:'name',l:'Наименование работ / материалов',t:'text'},{k:'unit',l:'Ед.',t:'text'},{k:'rd',l:'По РД',t:'number'},{k:'fact',l:'По факту',t:'number'},{k:'note',l:'Примечание',t:'text'}),
+  remarks:new Array({k:'date',l:'Дата',t:'date'},{k:'who',l:'От кого',t:'text'},{k:'sys',l:'Система',t:'text'},{k:'desc',l:'Замечание',t:'textarea',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','Устранено')}),
+  tests:new Array({k:'num',l:'№ Акта',t:'text'},{k:'date',l:'Дата',t:'date'},{k:'kind',l:'Вид испытаний',t:'select',opts:new Array('Гидростатическое испытание (ОВ/ВК)','Манометрическое испытание','Индивидуальное испытание оборудования (Вентиляция)','Проверка противодымной защиты')},{k:'sys',l:'Система',t:'text'},{k:'params',l:'Параметры испытаний',t:'textarea',full:true},{k:'result',l:'Заключение',t:'text'},{k:'pdf',l:'Скан PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')})
+};
+const DEFAULT_META = {
+  shortObj:'Объект: ГБОУ «Школа № 1223», по адресу: г. Москва, ул. Михалковская, д. 13а.',
+  obj:'Выполнение работ по капитальному ремонту объекта образования города Москвы (ГБОУ «Школа №1223»), расположенного по адресу: г. Москва, ул. Михалковская, д.13А',
+  cust:'ГУП «Мосводосток» ОГРН 1027739015567, ИНН/КПП 7705013033/770501001 адрес: 109017, г. Москва, ул. Новокузнецкая, д.26/8 строение 1',
+  gen:'АНО по РГС «МВС СТ» 121165, г. Москва, наб. Тараса Шевченко, д. 31, помещ. 10, эт. 3, ОГРН 1247700649570, ИНН 7730328485, СРО-С-309-14032023',
+  genShort:'АНО по РГС «МВС СТ»',
+  proj:'ООО «НЕОН» ОГРН 1097746685068, ИНН 7729642954 адрес: 121352, г. Москва, ул. Кременчугская, д. 9, пом. 4П, СРО-П-120-18012010',
+  repCust:'Заместитель начальника УСКТЗ ГУП «Мосводосток» Вальков Д.Ю. Доверенность №231 от 04.06.2026',
+  repCustSign:'Заместитель начальника УСКТЗ ГУП «Мосводосток» | Вальков Д.Ю.',
+  repGen:'Главный инженер АНО по РГС «МВС СТ» Ефремов В.А., приказ № ПР-171-2/25 от 12.05.2025 г.',
+  repGenSign:'Главный инженер АНО «МВС СТ» | Ефремов В.А.',
+  repSk:'Начальник ОТН АНО по РГС «МВС СТ» Голиков С.С., приказ №ПР-231 от 21.08.2025 г.',
+  repSkSign:'Начальник ОТН АНО по РГС «МВС СТ» | Голиков С.С.',
+  repProj:'', repProjSign:' | ',
+  repWork:'Руководитель проекта АНО по РГС «МВС СТ» Саруханов С.С., приказ № ПР-171-2/25 от 12.05.2025 г.',
+  repWorkSign:'Руководитель проекта АНО по РГС «МВС СТ» | Саруханов С.С.',
+  rdCipher:'шифр Проекта 182.4-Р-25-НЕОН-ОВ2 ООО «НЕОН», ГИП И.А. Ефремов.',
+  norms:'СП-73.13330.2016, СП 60.13330.2020, СП 7.13330.2013',
+  copies:'4 (четырех)'
+};
+let db = {cur:'p1', projs:{p1:{name:'ГБОУ Школа №1223 (ул. Михалковская, 13А)', meta:Object.assign({},DEFAULT_META), rec:{}}}};
+let curPath='', exp=new Set(new Array('root','id','vent','general','supply','heat_itp','vk')), idb=null, selIds=new Set(), edCerts=new Array(), pickCerts=new Set();
+const el = (t, c, txt) => { const e=document.createElement(t); if(c)e.className=c; if(txt!==undefined)e.textContent=txt; return e; };
+const getMeta = () => Object.assign({}, DEFAULT_META, db.projs[db.cur].meta||{});
+const fmtDateRu = iso => { if(!iso)return '«__» __________ 202_ г.'; const p=iso.split('-'); if(p.length!==3)return iso; const ms=new Array('','января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'); return '«'+p.at(2)+'» '+(ms.at(parseInt(p.at(1),10))||p.at(1))+' '+p.at(0)+' г.'; };
+const getCertPath = p => !p?'id/vent/certs':(p.includes('heat_itp')||p.includes('heating')||p.includes('itp'))?'id/heat_itp/certs':p.includes('/vk')?'id/vk/certs':'id/vent/certs';
+function cleanAndMigrate() {
+  const p = db.projs[db.cur]; if(!p||!p.rec) return;
+  const next = {};
+  Object.entries(p.rec).forEach(pair => {
+    const k = pair.at(0), arr = pair.at(1);
+    if(!Array.isArray(arr)) return;
+    let nk = k;
+    if(nk==='certs/pdf'||nk==='certs/vent/pdf') nk='id/vent/certs';
+    else if(nk==='certs/heating/pdf'||nk==='certs/itp/pdf') nk='id/heat_itp/certs';
+    else if(nk==='certs/vk/pdf') nk='id/vk/certs';
+    else if(nk.endsWith('/aosr/pdf')) nk=nk.replace(/\/aosr\/pdf$/,'/aosr');
+    if(nk.startsWith('id/heating/')||nk.startsWith('id/itp/')) nk=nk.replace(/^id\//,'id/heat_itp/');
+    next[nk] = (next[nk]||new Array()).concat(JSON.parse(JSON.stringify(arr)));
+  });
+  p.rec = next;
+}
+function initDB() {
+  return new Promise(res => {
+    const req = indexedDB.open('PTO_Cloud_DB', 1);
+    req.onupgradeneeded = e => { const d=e.target.result; if(!d.objectStoreNames.contains('state'))d.createObjectStore('state'); if(!d.objectStoreNames.contains('files'))d.createObjectStore('files'); };
+    req.onsuccess = e => {
+      idb = e.target.result;
+      const g = idb.transaction('state','readonly').objectStore('state').get('main');
+      g.onsuccess = () => { if(g.result && g.result.projs){ db=g.result; cleanAndMigrate(); } res(); };
+      g.onerror = () => res();
+    };
+    req.onerror = () => res();
+  });
+}
+function save() { cleanAndMigrate(); if(idb) idb.transaction('state','readwrite').objectStore('state').put(db,'main'); }
+function putFile(id, f) { return new Promise(res => { if(!idb)return res(false); const tx=idb.transaction('files','readwrite'); tx.objectStore('files').put(f,id); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); }); }
+function getFiles(r, k) { return Array.isArray(r[k+'Files']) ? r[k+'Files'] : new Array(); }
+
+function findNode(path) {
+  if(!path) return {node:{id:'',name:db.projs[db.cur].name,ic:'🏗️',ch:TREE}, trail:new Array()};
+  let list=TREE, found=null, trail=new Array(), acc='';
+  for(const seg of path.split('/')) { found=list.find(x=>x.id===seg); if(!found)return null; acc=acc?acc+'/'+seg:seg; trail.push({path:acc,name:found.name}); list=found.ch||new Array(); }
+  return {node:found, trail};
+}
+function nav(path) { curPath=path; selIds.clear(); if(path){let a='';path.split('/').forEach(s=>{a=a?a+'/'+s:s;exp.add(a);});} renderTree(); renderWork(); }
+function renderProjs() { const s=document.getElementById('pSel'); s.textContent=''; Object.entries(db.projs).forEach(pair=>{const o=el('option','',pair.at(1).name);o.value=pair.at(0);if(pair.at(0)===db.cur)o.selected=true;s.appendChild(o);}); }
+function renderTree() {
+  const t=document.getElementById('tree'), p=db.projs[db.cur]; t.textContent='';
+  const d=el('div'), r=el('div','tr'+(curPath===''?' act':'')), ar=el('span','ar'+(exp.has('root')?' open':''),'▶');
+  ar.onclick=e=>{e.stopPropagation();exp.has('root')?exp.delete('root'):exp.add('root');renderTree();};
+  r.appendChild(ar); r.appendChild(el('span','tt','🏗️ '+p.name)); r.onclick=()=>nav(''); d.appendChild(r);
+  const ch=el('div','tch'+(exp.has('root')?' open':''));
+  const walk=(items,cont,base)=>items.forEach(it=>{
+    const fp=base?base+'/'+it.id:it.id, hasC=Boolean(it.ch&&it.ch.length), isO=exp.has(fp);
+    const dd=el('div'), rr=el('div','tr'+(curPath===fp?' act':'')), a2=el('span','ar'+(hasC?(isO?' open':''):' hid'),'▶');
+    if(hasC)a2.onclick=e=>{e.stopPropagation();exp.has(fp)?exp.delete(fp):exp.add(fp);renderTree();};
+    rr.appendChild(a2); rr.appendChild(el('span','tt',it.ic+' '+it.name)); rr.onclick=e=>{e.stopPropagation();nav(fp);}; dd.appendChild(rr);
+    if(hasC){const cc=el('div','tch'+(isO?' open':''));walk(it.ch,cc,fp);dd.appendChild(cc);}
+    cont.appendChild(dd);
+  });
+  walk(TREE,ch,''); d.appendChild(ch); t.appendChild(d);
+}
+function renderWork() {
+  const p=db.projs[db.cur], info=findNode(curPath); if(!info)return;
+  const bc=document.getElementById('bc'); bc.textContent='';
+  const rl=el('span','bcl','🏗️ '+p.name); rl.onclick=()=>nav(''); bc.appendChild(rl);
+  info.trail.forEach(st=>{bc.appendChild(el('span','','›'));const l=el('span','bcl',st.name);l.onclick=()=>nav(st.path);bc.appendChild(l);});
+  document.getElementById('ttl').textContent = info.node.ic+' '+info.node.name;
+  const bb=document.getElementById('btnBack');
+  if(curPath){bb.style.display='inline-flex';bb.onclick=()=>nav(curPath.includes('/')?curPath.slice(0,curPath.lastIndexOf('/')):'');}else bb.style.display='none';
+  const wrap=document.getElementById('wrap'); wrap.textContent='';
+  if(info.node.ch && info.node.ch.length){
+    const grid=el('div','grid');
+    info.node.ch.forEach(ch=>{
+      const cp=curPath?curPath+'/'+ch.id:ch.id, isLeaf=!ch.ch||!ch.ch.length, card=el('div','fcard'), top=el('div','ftop');
+      top.appendChild(el('div','fic',ch.ic)); top.appendChild(el('div','fbg',isLeaf?(p.rec[cp]||new Array()).length+' зап.':ch.ch.length+' разд.'));
+      card.appendChild(top); const bot=el('div'); bot.appendChild(el('div','',ch.name)).style.fontWeight='700'; bot.appendChild(el('div','',ch.desc||'')).style.cssText='font-size:12px;color:var(--tx2);margin-top:3px;'; card.appendChild(bot);
+      card.onclick=()=>nav(cp); grid.appendChild(card);
+    });
+    wrap.appendChild(grid); return;
+  }
+  const curType=info.node.type||info.node.id, all=p.rec[curPath]||new Array(), bar=el('div','bar'), fg=el('div'); fg.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
+  const srch=el('input','srch'); srch.placeholder='🔍 Поиск...'; fg.appendChild(srch);
+  let flrSel=null;
+  if(curType==='vor'){
+    flrSel=el('select','sel');
+    new Array(new Array('','Все этажи'),new Array('Подвал','Подвал'),new Array('1 этаж','1 этаж'),new Array('2 этаж','2 этаж'),new Array('3 этаж','3 этаж'),new Array('4 этаж','4 этаж'),new Array('Тех этаж','Тех. этаж'),new Array('Кровля','Кровля')).forEach(pair=>{const o=el('option','',pair.at(1));o.value=pair.at(0);flrSel.appendChild(o);});
+    fg.appendChild(flrSel);
+  }
+  bar.appendChild(fg);
+  const act=el('div'); act.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
+  if(curType==='vor'){const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);}
+  if(curType.endsWith('_pdf')||curType.endsWith('_dwg')){
+    const isP=curType.endsWith('_pdf'), inp=el('input'); inp.type='file'; inp.multiple=true; inp.style.display='none';
+    const bB=el('button','btn bo',isP?'⚡ Пачка PDF':'⚡ Пачка DWG'); bB.onclick=()=>inp.click();
+    inp.onchange=async ev=>{
+      const fls=Array.from(ev.target.files||new Array()); if(!fls.length)return;
+      if(!p.rec[curPath])p.rec[curPath]=new Array();
+      const kind=isP?'pdf':'dwg';
+      for(let i=0;i<fls.length;i++){const f=fls.at(i),id=Date.now()+i,fid=kind+'_'+id;await putFile(fid,f);const cn=f.name.replace(/\.[^.]+$/,'');const obj={id,num:cn,cipher:cn,name:cn,mat:cn,sys:'',dev:'',work:cn,certs:'',valid:'',org:'',date:new Date().toISOString().slice(0,10),status:'В работе'};obj[kind+'Files']=new Array({id:fid,name:f.name});p.rec[curPath].push(obj);}
+      save(); renderWork();
+    };
+    act.appendChild(bB); act.appendChild(inp);
+  }
+  const bAdd=el('button','btn bp','+ Добавить запись'); bAdd.onclick=()=>openMod(curType,null); act.appendChild(bAdd);
+  bar.appendChild(act); wrap.appendChild(bar);
+  const cont=el('div'); wrap.appendChild(cont);
+  const draw=()=>{
+    const q=srch.value.toLowerCase(), flr=flrSel?flrSel.value:'';
+    const rows=all.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q))&&(!flr||(r.flr&&r.flr.includes(flr))));
+    cont.textContent='';
+    if(curType==='aosr_pdf'){
+      const grid=el('div','agrid');
+      rows.forEach(r=>{
+        const c=el('div','acard'), hd=el('div','ahd'); hd.appendChild(el('span','','📄')); hd.appendChild(el('span','sp'));
+        new Array(new Array('📊','Excel АОСР',()=>exportAosr(r.id,'excel')),new Array('📋','Реестр №1',()=>exportReg1(r.id)),new Array('🖨️','Печать',()=>exportAosr(r.id,'print'))).forEach(trio=>{const b=el('button','mbtn',trio.at(0));b.title=trio.at(1);b.onclick=e=>{e.stopPropagation();trio.at(2)();};hd.appendChild(b);});
+        c.appendChild(hd); c.appendChild(el('div','',r.num||'б/н')).style.cssText='font-size:16px;font-weight:700;';
+        c.appendChild(el('div','',r.work||'')).style.cssText='font-size:11.5px;color:var(--tx2);overflow:hidden;max-height:48px;';
+        const ft=el('div','aft'); ft.style.marginTop='auto'; ft.appendChild(el('span','bdg'+(r.status==='Подписано'?' ok':''),r.status||'В работе')); ft.appendChild(el('span','sp'));
+        const bD=el('button','mbtn','🗑️'); bD.onclick=e=>{e.stopPropagation();if(confirm('Удалить акт?')){p.rec[curPath]=p.rec[curPath].filter(x=>x.id!==r.id);save();renderWork();}}; ft.appendChild(bD);
+        c.appendChild(ft); c.onclick=()=>openMod(curType,r.id); grid.appendChild(c);
+      });
+      cont.appendChild(grid); return;
+    }
+    const tw=el('div','tw'), tbl=el('table'), thd=el('thead'), trh=el('tr'), sch=SCHEMAS[curType];
+    if(curType==='vor'){const th=el('th');th.style.width='34px';trh.appendChild(th);}
+    sch.forEach(c=>trh.appendChild(el('th','',c.l)));
+    if(curType==='vor'){trh.appendChild(el('th','','Закрыто'));trh.appendChild(el('th','','Остаток'));trh.appendChild(el('th','','Этажи'));}
+    trh.appendChild(el('th','','Действия')); thd.appendChild(trh); tbl.appendChild(thd);
+    const tb=el('tbody'), closedMap={};
+    if(curType==='vor')(p.rec[curPath.replace(/\/vor$/,'/aosr')]||new Array()).forEach(a=>(a.vorRefs||new Array()).forEach(vid=>{const vr=all.find(x=>x.id===vid);if(vr)closedMap[vid]=(closedMap[vid]||0)+(parseFloat(vr.fact)||parseFloat(vr.rd)||0);}));
+    rows.forEach(r=>{
+      const tr=el('tr'); if(selIds.has(r.id))tr.className='sel';
+      if(curType==='vor'){
+        const td=el('td'), cb=el('input'); cb.type='checkbox'; cb.checked=selIds.has(r.id);
+        cb.onchange=()=>{if(cb.checked){selIds.add(r.id);tr.className='sel';}else{selIds.delete(r.id);tr.className='';}const b=document.getElementById('btnGenVor');if(b){b.style.display=selIds.size?'inline-flex':'none';b.textContent='📄 Создать АОСР ('+selIds.size+')';}};
+        td.appendChild(cb); tr.appendChild(td);
+      }
+      sch.forEach(c=>{
+        const td=el('td');
+        if(c.t==='pdf'||c.t==='dwg') getFiles(r,c.t).forEach(fi=>{const ch=el('button','chip',(c.t==='pdf'?'📄 ':'📐 ')+fi.name);ch.onclick=()=>{const req=idb.transaction('files','readonly').objectStore('files').get(fi.id);req.onsuccess=()=>{if(req.result)window.open(URL.createObjectURL(req.result),'_blank');};};td.appendChild(ch);});
+        else td.textContent=r[c.k]||'—';
+        tr.appendChild(td);
+      });
+      if(curType==='vor'){const cl=closedMap[r.id]||0,tot=parseFloat(r.fact)||parseFloat(r.rd)||0;tr.appendChild(el('td','',cl.toFixed(2)));tr.appendChild(el('td','',Math.max(0,tot-cl).toFixed(2)));tr.appendChild(el('td','',r.flr||'—'));}
+      const tdA=el('td'); tdA.style.whiteSpace='nowrap';
+      const bE=el('button','mbtn','✏️'); bE.onclick=()=>openMod(curType,r.id); tdA.appendChild(bE);
+      const bD=el('button','mbtn','🗑️'); bD.onclick=()=>{if(confirm('Удалить запись?')){p.rec[curPath]=p.rec[curPath].filter(x=>x.id!==r.id);save();renderWork();}}; tdA.appendChild(bD);
+      tr.appendChild(tdA); tb.appendChild(tr);
+    });
+    tbl.appendChild(tb); tw.appendChild(tbl); cont.appendChild(tw);
+  };
+  srch.oninput=draw; if(flrSel)flrSel.onchange=draw; draw();
+}
+
+const NL = String.fromCharCode(10);
+function createAosrFromVor(allVor, flr){
+  const picked=allVor.filter(r=>selIds.has(r.id)); if(!picked.length)return;
+  const p=db.projs[db.cur], aPath=curPath.replace(/\/vor$/,'/aosr');
+  const sys=Array.from(new Set(picked.map(x=>x.sys).filter(Boolean))).join(', ');
+  const txt=picked.map(x=>x.name+' — '+(x.fact||x.rd)+' '+(x.unit||'')).join('; ');
+  const reg=picked.map(x=>x.name+' | Паспорт / Сертификат | б/н | от '+new Date().toLocaleDateString('ru-RU')+' г. | Поставщик | 1').join(NL);
+  if(!p.rec[aPath])p.rec[aPath]=new Array();
+  const num='ОВ-'+(p.rec[aPath].length+1), today=new Date().toISOString().slice(0,10);
+  p.rec[aPath].push({id:Date.now(),num,date:today,dateStart:today,dateEnd:today,work:'Монтаж систем ('+(sys||'ОВ')+(flr?', '+flr:'')+'): '+txt,certs:'Согласно реестру приложений №1 к АОСР №'+num,schemesDoc:'Исполнительная схема № 1',nextWork:'Проведение пуско-наладочных работ',regText:reg,pdfFiles:new Array(),certRefs:new Array(),vorRefs:picked.map(x=>x.id),status:'В работе'});
+  save(); selIds.clear(); nav(aPath);
+}
+function openMod(curType, id){
+  const p=db.projs[db.cur], sch=SCHEMAS[curType], ex=id?(p.rec[curPath]||new Array()).find(x=>x.id===id):{};
+  edCerts=(ex.certRefs||new Array()).slice();
+  document.getElementById('mTtl').textContent=id?'Редактировать':'Новая запись';
+  const b=document.getElementById('mBd'); b.className='mbd'+(sch.length>4?' cols':''); b.textContent='';
+  let keptP=getFiles(ex,'pdf').slice(), keptD=getFiles(ex,'dwg').slice(), newP=new Array(), newD=new Array();
+  sch.forEach(c=>{
+    const g=el('div','fg'+(c.full?' full':'')); g.appendChild(el('label','',c.l));
+    if(c.t==='select'){const s=el('select');s.id='f_'+c.k;c.opts.forEach(o=>{const op=el('option','',o);op.value=o;if(ex[c.k]===o)op.selected=true;s.appendChild(op);});g.appendChild(s);}
+    else if(c.t==='pdf'||c.t==='dwg'){const isP=c.t==='pdf',inp=el('input');inp.type='file';inp.multiple=true;inp.onchange=ev=>{if(isP)newP=Array.from(ev.target.files);else newD=Array.from(ev.target.files);};g.appendChild(inp);}
+    else if(c.t==='textarea'){const ta=el('textarea');ta.id='f_'+c.k;ta.rows=3;ta.value=ex[c.k]||'';g.appendChild(ta);}
+    else{const i=el('input');i.type=c.t;i.id='f_'+c.k;i.value=ex[c.k]||(c.t==='date'?new Date().toISOString().slice(0,10):'');g.appendChild(i);}
+    b.appendChild(g);
+  });
+  if(curType==='vor'){const g=el('div','fg');g.appendChild(el('label','','Этажи'));const i=el('input');i.id='f_flr';i.value=ex.flr||'';g.appendChild(i);b.appendChild(g);}
+  if(curType==='aosr_pdf'){
+    const cg=el('div','fg full'), bp=el('button','btn bo','📎 Выбрать сертификаты раздела'); bp.type='button';
+    bp.onclick=()=>{pickCerts.clear();const grid=document.getElementById('cpGrid');grid.textContent='';(p.rec[getCertPath(curPath)]||new Array()).forEach(c=>{const it=el('div','citem',(c.mat||'Материал')+' (№'+(c.num||'б/н')+')');it.onclick=()=>{if(pickCerts.has(c.id)){pickCerts.delete(c.id);it.classList.remove('sel');}else{pickCerts.add(c.id);it.classList.add('sel');}};grid.appendChild(it);});document.getElementById('cpBg').classList.add('open');};
+    cg.appendChild(bp); b.appendChild(cg);
+  }
+  document.getElementById('mSave').onclick=async()=>{
+    if(!p.rec[curPath])p.rec[curPath]=new Array();
+    const recId=id||Date.now(), obj={id:recId};
+    sch.forEach(c=>{if(c.t!=='pdf'&&c.t!=='dwg')obj[c.k]=document.getElementById('f_'+c.k).value.trim();});
+    if(curType==='vor')obj.flr=document.getElementById('f_flr').value.trim();
+    for(let i=0;i<newP.length;i++){const fid='pdf_'+recId+'_'+i;await putFile(fid,newP.at(i));keptP.push({id:fid,name:newP.at(i).name});}
+    for(let i=0;i<newD.length;i++){const fid='dwg_'+recId+'_'+i;await putFile(fid,newD.at(i));keptD.push({id:fid,name:newD.at(i).name});}
+    obj.pdfFiles=keptP; obj.dwgFiles=keptD; obj.certRefs=edCerts;
+    if(id){const idx=p.rec[curPath].findIndex(x=>x.id===id);if(idx>-1)p.rec[curPath].splice(idx,1,obj);}else p.rec[curPath].push(obj);
+    save(); document.getElementById('modBg').classList.remove('open'); renderWork();
+  };
+  document.getElementById('modBg').classList.add('open');
+}
+function exportAosr(id, mode){
+  const p=db.projs[db.cur], m=getMeta(), r=(p.rec[curPath]||new Array()).find(x=>x.id===id); if(!r)return;
+  const doc=document.implementation.createHTMLDocument('АОСР'), tbl=doc.createElement('table'); tbl.style.cssText='border-collapse:collapse;width:720px;font-family:"Times New Roman",serif;font-size:10pt;';
+  const add=(t,b=false)=>{const tr=doc.createElement('tr'),td=doc.createElement('td');td.style.cssText=(b?'border-bottom:0.75pt solid #000;':'font-weight:bold;padding-top:4px;');td.textContent=t;tr.appendChild(td);tbl.appendChild(tr);};
+  add('Объект капитального строительства: '+m.obj,true); add('Застройщик / Заказчик: '+m.cust,true); add('Лицо, осуществляющее строительство: '+m.gen,true);
+  add('АКТ освидетельствования скрытых работ № '+(r.num||'_____')+' от '+fmtDateRu(r.date));
+  add('1. К освидетельствованию предъявлены работы:'); add(r.work,true);
+  add('2. Работы выполнены по ПД:'); add(m.rdCipher,true);
+  add('3. Применены материалы:'); add(r.certs,true);
+  add('4. Предъявлены документы:'); add(r.schemesDoc||'Исполнительная схема № 1',true);
+  add('5. Даты: начала '+fmtDateRu(r.dateStart||r.date)+' — окончания '+fmtDateRu(r.dateEnd||r.date),true);
+  add('6. Работы выполнены в соответствии с:'); add(m.rdCipher+' '+m.norms,true);
+  add('7. Разрешается производство последующих работ:'); add(r.nextWork,true);
+  new Array(m.repCustSign,m.repGenSign,m.repSkSign,m.repWorkSign).forEach(s=>{const pts=(s||'|').split('|');add((pts.at(0)||'')+' ________________ / '+(pts.at(1)||'')+' /');});
+  doc.body.appendChild(tbl);
+  if(mode==='print'){const w=window.open('about:blank','_blank');w.document.write(doc.documentElement.outerHTML);w.document.close();setTimeout(()=>w.print(),250);}
+  else{const a=el('a');a.href=URL.createObjectURL(new Blob(new Array(String.fromCharCode(65279)+doc.documentElement.outerHTML),{type:'application/vnd.ms-excel;charset=utf-8'}));a.download='АОСР_'+(r.num||'акт')+'.xls';document.body.appendChild(a);a.click();a.remove();}
+}
+function exportReg1(id){
+  const p=db.projs[db.cur], r=(p.rec[curPath]||new Array()).find(x=>x.id===id); if(!r)return;
+  const doc=document.implementation.createHTMLDocument('Реестр'), tbl=doc.createElement('table'); tbl.style.cssText='border-collapse:collapse;width:720px;font-family:"Times New Roman",serif;font-size:9.5pt;';
+  (r.regText||'Материал | Паспорт | б/н | — | Поставщик | 1').split(NL).forEach((ln,i)=>{const tr=doc.createElement('tr');new Array(i+1,...ln.split('|')).forEach(v=>{const td=doc.createElement('td');td.style.border='0.75pt solid #000';td.style.padding='4px';td.textContent=String(v).trim();tr.appendChild(td);});tbl.appendChild(tr);});
+  doc.body.appendChild(tbl);
+  const a=el('a');a.href=URL.createObjectURL(new Blob(new Array(String.fromCharCode(65279)+doc.documentElement.outerHTML),{type:'application/vnd.ms-excel;charset=utf-8'}));a.download='Реестр_№1_'+(r.num||'акт')+'.xls';document.body.appendChild(a);a.click();a.remove();
+}
+
+document.getElementById('mClose').onclick=()=>document.getElementById('modBg').classList.remove('open');
+document.getElementById('mCancel').onclick=()=>document.getElementById('modBg').classList.remove('open');
+document.getElementById('cpClose').onclick=()=>document.getElementById('cpBg').classList.remove('open');
+document.getElementById('cpCancel').onclick=()=>document.getElementById('cpBg').classList.remove('open');
+document.getElementById('cpApply').onclick=()=>{
+  const p=db.projs[db.cur], picked=(p.rec[getCertPath(curPath)]||new Array()).filter(c=>pickCerts.has(c.id));
+  picked.forEach(c=>edCerts.push({id:c.id,mat:c.mat,num:c.num,valid:c.valid,org:c.org}));
+  const rf=document.getElementById('f_regText'); if(rf)rf.value=edCerts.map(c=>c.mat+' | Паспорт / Сертификат | '+(c.num||'б/н')+' | '+(c.valid||'')+' | '+(c.org||'Поставщик')+' | 1').join(NL);
+  document.getElementById('cpBg').classList.remove('open');
+};
+document.getElementById('btnTheme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',cur);};
+document.getElementById('btnExp').onclick=async()=>{
+  const pf={}; if(idb)await new Promise(res=>{const req=idb.transaction('files','readonly').objectStore('files').openCursor(),t=new Array();req.onsuccess=ev=>{const c=ev.target.result;if(c){t.push(new Promise(r2=>{const fr=new FileReader();fr.onload=()=>{pf[c.key]={name:c.value.name,type:c.value.type,data:fr.result};r2();};fr.readAsDataURL(c.value);}));c.continue();}else Promise.all(t).then(res);};});
+  const a=el('a');a.href=URL.createObjectURL(new Blob(new Array(JSON.stringify(Object.assign({},db,{attachedFiles:pf}))),{type:'application/json'}));a.download='PTO_Full_Backup.json';document.body.appendChild(a);a.click();a.remove();
+};
+document.getElementById('btnImp').onclick=()=>document.getElementById('impF').click();
+document.getElementById('impF').onchange=e=>{const f=e.target.files.item(0);if(!f)return;const r=new FileReader();r.onload=async ev=>{const parsed=JSON.parse(ev.target.result),fm=parsed.attachedFiles||{};delete parsed.attachedFiles;for(const pair of Object.entries(fm)){const k=pair.at(0),v=pair.at(1),b=atob(v.data.split(',').at(1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const bl=new Blob(new Array(u),{type:v.type});bl.name=v.name;await putFile(k,bl);}db=parsed;cleanAndMigrate();save();renderProjs();nav('');};r.readAsText(f);};
+document.getElementById('pSel').onchange=e=>{db.cur=e.target.value;save();nav('');};
+document.getElementById('btnNew').onclick=()=>{const n=prompt('Название нового проекта:');if(n){const id='p'+Date.now();db.projs[id]={name:n,meta:Object.assign({},DEFAULT_META,{obj:n}),rec:{}};db.cur=id;save();renderProjs();nav('');}};
+document.getElementById('btnMeta').onclick=()=>{const m=getMeta(),n=prompt('Краткое наименование объекта:',m.shortObj);if(n!==null){m.shortObj=n;db.projs[db.cur].meta=m;save();}};
+document.getElementById('btnInv').onclick = exportExcelInventory;
+document.getElementById('btnZip').onclick = openMergedPdfBuilder;
+initDB().then(()=>{ renderProjs(); nav(''); });
+
+
+
+function ensurePdfLib() {
+  return new Promise((res, rej) => {
+    if (window.PDFLib) return res(window.PDFLib);
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com';
+    s.onload = () => res(window.PDFLib);
+    s.onerror = () => rej(new Error('Не удалось загрузить библиотеку склейки PDF. Проверьте подключение к интернету.'));
+    document.head.appendChild(s);
+  });
+}
+
+async function createRegistryPdfBytes(m, itemsList) {
+  const { PDFDocument } = await ensurePdfLib();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1240; canvas.height = 1754;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000000';
+
+  const wrapText = (text, x, y, maxW, lineH) => {
+    const words = String(text || '').split(' ');
+    let line = '', curY = y;
+    for (let n = 0; n < words.length; n++) {
+      const test = line + words.at(n) + ' ';
+      if (ctx.measureText(test).width > maxW && n > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words.at(n) + ' '; curY += lineH;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, curY);
+    return curY + lineH;
+  };
+
+  ctx.font = 'bold 22px "Times New Roman", serif';
+  let y = wrapText(m.shortObj || m.obj, 80, 90, 1080, 28) + 15;
+  ctx.font = 'bold 26px "Times New Roman", serif';
+  ctx.fillText('РЕЕСТР ИСПОЛНИТЕЛЬНОЙ ДОКУМЕНТАЦИИ', 310, y);
+  y += 45;
+
+  const cols = new Array(60, 240, 560, 200, 100);
+  const headers = new Array('№', 'Вид документа', 'Наименование / Материал', 'Номер и дата', 'Листов');
+  ctx.font = 'bold 18px "Times New Roman", serif';
+  let x = 70;
+  headers.forEach((h, i) => {
+    ctx.strokeRect(x, y, cols.at(i), 42);
+    ctx.fillText(h, x + 8, y + 27);
+    x += cols.at(i);
+  });
+  y += 42;
+
+  ctx.font = '17px "Times New Roman", serif';
+  itemsList.forEach((row, idx) => {
+    const lines = Math.max(1, Math.ceil(String(row.name||'').length / 45));
+    const rh = Math.max(36, lines * 22 + 12);
+    if (y + rh > 1650) return;
+    let cx = 70;
+    const vals = new Array(String(idx + 1), row.type, row.name, row.numDate, String(row.pages || 1));
+    vals.forEach((v, i) => {
+      ctx.strokeRect(cx, y, cols.at(i), rh);
+      wrapText(v, cx + 8, y + 23, cols.at(i) - 14, 21);
+      cx += cols.at(i);
+    });
+    y += rh;
+  });
+
+  const pngData = canvas.toDataURL('image/png');
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage(new Array(595.28, 841.89));
+  const pngImg = await pdfDoc.embedPng(pngData);
+  page.drawImage(pngImg, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  return await pdfDoc.save();
+}
+
+window.openZipBuilder = function() {
+  const p = db.projs[db.cur], rec = p.rec || {};
+  const allAosr = new Array(), allSchemes = new Array();
+  Object.entries(rec).forEach(pair => {
+    const k = pair.at(0), arr = pair.at(1);
+    if (!Array.isArray(arr)) return;
+    if (k.endsWith('/aosr')) arr.forEach(a => allAosr.push({path: k, item: a}));
+    if (k.endsWith('/schemes/pdf')) arr.forEach(s => allSchemes.push({path: k, item: s}));
+  });
+
+  document.getElementById('mTtl').textContent = '📦 Сборка единого PDF-комплекта ИД';
+  const b = document.getElementById('mBd'); b.className = 'mbd'; b.textContent = '';
+
+  const l1 = el('label', '', '1. Выберите АОСР (сертификаты и реестр подтянутся автоматически):');
+  l1.style.fontWeight = '700'; b.appendChild(l1);
+  const boxA = el('div'); boxA.style.cssText = 'max-height:175px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--surf);display:flex;flex-direction:column;gap:5px;';
+  const chkAosr = new Array();
+  if (!allAosr.length) boxA.appendChild(el('div', '', 'Нет созданных АОСР'));
+  allAosr.forEach(obj => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox';
+    if (curPath && obj.path.startsWith(curPath)) cb.checked = true;
+    chkAosr.push({cb, obj});
+    const pdfCnt = getFiles(obj.item, 'pdf').length;
+    const certCnt = (obj.item.certRefs || new Array()).length;
+    row.appendChild(cb);
+    row.appendChild(el('span', '', '📄 АОСР №' + (obj.item.num||'б/н') + ' — ' + (obj.item.work||'').slice(0,55) + ' [PDF: ' + pdfCnt + ', Серт: ' + certCnt + ']'));
+    boxA.appendChild(row);
+  });
+  b.appendChild(boxA);
+
+  const l2 = el('label', '', '2. Выберите Исполнительную схему (PDF):');
+  l2.style.cssText = 'font-weight:700;margin-top:6px;'; b.appendChild(l2);
+  const boxS = el('div'); boxS.style.cssText = 'max-height:155px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--surf);display:flex;flex-direction:column;gap:5px;';
+  const chkSch = new Array();
+  if (!allSchemes.length) boxS.appendChild(el('div', '', 'Нет загруженных схем PDF'));
+  allSchemes.forEach(obj => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox';
+    chkSch.push({cb, obj});
+    const pdfCnt = getFiles(obj.item, 'pdf').length;
+    row.appendChild(cb);
+    row.appendChild(el('span', '', '📐 Схема №' + (obj.item.num||'б/н') + ' (' + (obj.item.sys||'—') + ') [PDF: ' + pdfCnt + ']'));
+    boxS.appendChild(row);
+  });
+  b.appendChild(boxS);
+
+  const note = el('div', '', 'Порядок страниц в итоговом PDF: 1) Реестр → 2) АОСР → 3) Сертификаты и паспорта → 4) Исполнительная схема.');
+  note.style.cssText = 'font-size:11.5px;color:var(--tx2);padding:4px 0;';
+  b.appendChild(note);
+
+  const saveBtn = document.getElementById('mSave'); saveBtn.textContent = '⬇️ Склеить и скачать PDF';
+  saveBtn.onclick = async () => {
+    const selA = chkAosr.filter(x => x.cb.checked).map(x => x.obj);
+    const selS = chkSch.filter(x => x.cb.checked).map(x => x.obj);
+    if (!selA.length && !selS.length) return alert('Выберите хотя бы один АОСР или схему!');
+
+    saveBtn.textContent = '⏳ Склейка PDF...';
+    try {
+      const { PDFDocument } = await ensurePdfLib();
+      const mergedPdf = await PDFDocument.create();
+      const regItems = new Array();
+      const aosrBuffers = new Array(), certBuffers = new Array(), schBuffers = new Array();
+      const addedCertIds = new Set();
+
+      const appendPdfFile = async (fileId, targetArr) => {
+        const fb = await getBlobBytes(fileId);
+        if (!fb) return 0;
+        try {
+          const srcDoc = await PDFDocument.load(fb.bytes, { ignoreEncryption: true });
+          const pages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+          targetArr.push({ pages, count: pages.length });
+          return pages.length;
+        } catch(e) { return 0; }
+      };
+
+      for (const aObj of selA) {
+        const a = aObj.item;
+        let aPages = 0;
+        for (const pf of getFiles(a, 'pdf')) aPages += await appendPdfFile(pf.id, aosrBuffers);
+        regItems.push({ type: 'АОСР', name: a.work || 'Скрытые работы', numDate: '№' + (a.num||'б/н') + ' от ' + (a.date||'—'), pages: aPages || 1 });
+
+        const certList = rec[getCertPath(aObj.path)] || new Array();
+        for (const cr of (a.certRefs || new Array())) {
+          if (addedCertIds.has(cr.id)) continue;
+          addedCertIds.add(cr.id);
+          const fc = certList.find(x => x.id === cr.id) || cr;
+          let cPages = 0;
+          if (fc && fc.pdfFiles) {
+            for (const cf of getFiles(fc, 'pdf')) cPages += await appendPdfFile(cf.id, certBuffers);
+          }
+          regItems.push({ type: 'Сертификат / Паспорт', name: fc.mat || 'Материал', numDate: '№' + (fc.num||'б/н') + (fc.valid ? ' до ' + fc.valid : ''), pages: cPages || 1 });
+        }
+      }
+
+      for (const sObj of selS) {
+        const s = sObj.item;
+        let sPages = 0;
+        for (const sf of getFiles(s, 'pdf')) sPages += await appendPdfFile(sf.id, schBuffers);
+        regItems.push({ type: 'Исп. схема', name: s.sys || 'Исполнительная схема', numDate: '№' + (s.num||'б/н'), pages: sPages || 1 });
+      }
+
+      const regBytes = await createRegistryPdfBytes(getMeta(), regItems);
+      const regDoc = await PDFDocument.load(regBytes);
+      const regPages = await mergedPdf.copyPages(regDoc, regDoc.getPageIndices());
+      regPages.forEach(pg => mergedPdf.addPage(pg));
+
+      aosrBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+      certBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+      schBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+
+      const finalBytes = await mergedPdf.save();
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(new Array(finalBytes), { type: 'application/pdf' }));
+      const nameTag = selA.length === 1 ? 'АОСР_' + (selA.at(0).item.num || 'акт') : 'Комплект_ИД';
+      a.download = nameTag.replace(/[\\/:*?"<>|]/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+
+      saveBtn.textContent = 'Сохранить';
+      document.getElementById('modBg').classList.remove('open');
+    } catch (err) {
+      alert('Ошибка сборки PDF: ' + err.message);
+      saveBtn.textContent = '⬇️ Склеить и скачать PDF';
+    }
+  };
+  document.getElementById('modBg').classList.add('open');
+};
+
+document.getElementById("btnZip").onclick = window.openZipBuilder;
+
+function ensurePdfLib() {
+  return new Promise((res, rej) => {
+    if (window.PDFLib) return res(window.PDFLib);
+    const s = document.createElement('script');
+    s.src = 'https://jsdelivr.net';
+    s.onload = () => window.PDFLib ? res(window.PDFLib) : rej(new Error('PDFLib не инициализирован'));
+    s.onerror = () => rej(new Error('Нет доступа к cdn.jsdelivr.net'));
+    document.head.appendChild(s);
+  });
+}
+
+
+
+function savePdfLibToDb(codeStr) {
+  return new Promise(res => {
+    if (!idb) return res(false);
+    const tx = idb.transaction('state', 'readwrite');
+    tx.objectStore('state').put(codeStr, 'pdflib_cache');
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => res(false);
+  });
+}
+function loadPdfLibFromDb() {
+  return new Promise(res => {
+    if (!idb) return res(null);
+    const req = idb.transaction('state', 'readonly').objectStore('state').get('pdflib_cache');
+    req.onsuccess = () => res(req.result || null);
+    req.onerror = () => res(null);
+  });
+}
+async function ensurePdfLib() {
+  if (window.PDFLib) return window.PDFLib;
+  const cached = await loadPdfLibFromDb();
+  if (cached) {
+    (0, eval)(cached);
+    if (window.PDFLib) return window.PDFLib;
+  }
+  return new Promise((res, rej) => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.js';
+    alert('Для офлайн-склейки PDF укажите файл pdf-lib.min.js (один раз, он сохранится в базу браузера навсегда).');
+    inp.onchange = e => {
+      const f = e.target.files.item(0);
+      if (!f) return rej(new Error('Файл pdf-lib.min.js не выбран'));
+      const r = new FileReader();
+      r.onload = async ev => {
+        const code = ev.target.result;
+        (0, eval)(code);
+        if (!window.PDFLib) return rej(new Error('Выбран неверный файл (нужен pdf-lib.min.js)'));
+        await savePdfLibToDb(code);
+        res(window.PDFLib);
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  });
+}
+
+
+
+async function renderAosrBlankPdfBytes(m, r) {
+  const { PDFDocument } = await ensurePdfLib();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1654; canvas.height = 2339;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000000';
+
+  const wrap = (txt, x, y, maxW, lh) => {
+    const words = String(txt || '—').split(' ');
+    let line = '', cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words.at(i) + ' ';
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line.trim(), x, cy); line = words.at(i) + ' '; cy += lh;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, cy);
+    return cy + lh;
+  };
+
+  let y = 95;
+  const field = (lbl, val) => {
+    ctx.font = 'bold 21px "Times New Roman", serif';
+    y = wrap(lbl, 90, y, 1470, 26);
+    ctx.font = '21px "Times New Roman", serif';
+    y = wrap(val || ' ', 90, y, 1470, 26) + 8;
+  };
+
+  field('Объект капитального строительства:', m.obj);
+  field('Застройщик, технический заказчик:', m.cust);
+  field('Лицо, осуществляющее строительство:', m.gen);
+  field('Лицо, осуществляющее подготовку проектной документации:', m.proj);
+
+  y += 10;
+  ctx.font = 'bold 28px "Times New Roman", serif';
+  ctx.fillText('АКТ освидетельствования скрытых работ', 520, y); y += 36;
+  ctx.font = 'bold 24px "Times New Roman", serif';
+  ctx.fillText('№ ' + (r.num || '_____') + '     от ' + fmtDateRu(r.date), 90, y); y += 38;
+
+  field('Представитель застройщика по вопросам СК:', m.repCust);
+  field('Представитель лица, осуществляющего строительство:', m.repGen);
+  field('Представитель строительного контроля:', m.repSk);
+  field('Представитель лица, выполнившего работы:', m.repWork);
+  field('1. К освидетельствованию предъявлены следующие работы:', r.work);
+  field('2. Работы выполнены по проектной документации:', m.rdCipher);
+  field('3. При выполнении работ применены:', r.certs);
+  field('4. Предъявлены документы:', r.schemesDoc || 'Исполнительная схема № 1');
+  field('5. Даты: начала работ — ' + fmtDateRu(r.dateStart||r.date) + '; окончания работ — ' + fmtDateRu(r.dateEnd||r.date), '');
+  field('6. Работы выполнены в соответствии с:', m.rdCipher + ' ' + m.norms);
+  field('7. Разрешается производство последующих работ:', r.nextWork);
+
+  y += 15;
+  ctx.font = '20px "Times New Roman", serif';
+  new Array(m.repCustSign, m.repGenSign, m.repSkSign, m.repWorkSign).forEach(s => {
+    const pts = (s || '|').split('|');
+    if (y < 2260) {
+      ctx.fillText((pts.at(0)||'').trim() + '   ____________________   / ' + (pts.at(1)||'').trim() + ' /', 90, y);
+      y += 38;
+    }
+  });
+
+  const png = canvas.toDataURL('image/png');
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage(new Array(595.28, 841.89));
+  const img = await pdfDoc.embedPng(png);
+  page.drawImage(img, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  return await pdfDoc.save();
+}
+
+window.openZipBuilder = function() {
+  const p = db.projs[db.cur], rec = p.rec || {};
+  const allAosr = new Array(), allSchemes = new Array();
+  Object.entries(rec).forEach(pair => {
+    const k = pair.at(0), arr = pair.at(1);
+    if (!Array.isArray(arr)) return;
+    if (k.endsWith('/aosr')) arr.forEach(a => allAosr.push({path: k, item: a}));
+    if (k.endsWith('/schemes/pdf')) arr.forEach(s => allSchemes.push({path: k, item: s}));
+  });
+
+  document.getElementById('mTtl').textContent = '📦 Сборка единого PDF-комплекта ИД';
+  const b = document.getElementById('mBd'); b.className = 'mbd'; b.textContent = '';
+
+  const l1 = el('label', '', '1. Выберите АОСР (если скан PDF не загружен, бланк сформируется автоматически):');
+  l1.style.fontWeight = '700'; b.appendChild(l1);
+  const boxA = el('div'); boxA.style.cssText = 'max-height:175px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--surf);display:flex;flex-direction:column;gap:5px;';
+  const chkAosr = new Array();
+  allAosr.forEach(obj => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox';
+    if (curPath && obj.path.startsWith(curPath)) cb.checked = true;
+    chkAosr.push({cb, obj});
+    const pdfCnt = getFiles(obj.item, 'pdf').length;
+    const certCnt = (obj.item.certRefs || new Array()).length;
+    row.appendChild(cb);
+    row.appendChild(el('span', '', '📄 АОСР №' + (obj.item.num||'б/н') + ' — ' + (obj.item.work||'').slice(0,50) + ' [' + (pdfCnt ? 'Скан PDF' : 'Авто-бланк') + ', Серт: ' + certCnt + ']'));
+    boxA.appendChild(row);
+  });
+  b.appendChild(boxA);
+
+  const l2 = el('label', '', '2. Выберите Исполнительную схему (PDF):');
+  l2.style.cssText = 'font-weight:700;margin-top:6px;'; b.appendChild(l2);
+  const boxS = el('div'); boxS.style.cssText = 'max-height:155px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px;padding:8px;background:var(--surf);display:flex;flex-direction:column;gap:5px;';
+  const chkSch = new Array();
+  allSchemes.forEach(obj => {
+    const row = el('label'); row.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;';
+    const cb = el('input'); cb.type = 'checkbox';
+    chkSch.push({cb, obj});
+    row.appendChild(cb);
+    row.appendChild(el('span', '', '📐 Схема №' + (obj.item.num||'б/н') + ' (' + (obj.item.sys||'—') + ')'));
+    boxS.appendChild(row);
+  });
+  b.appendChild(boxS);
+
+  const saveBtn = document.getElementById('mSave'); saveBtn.textContent = '⬇️ Склеить и скачать PDF';
+  saveBtn.onclick = async () => {
+    const selA = chkAosr.filter(x => x.cb.checked).map(x => x.obj);
+    const selS = chkSch.filter(x => x.cb.checked).map(x => x.obj);
+    if (!selA.length && !selS.length) return alert('Выберите хотя бы один АОСР или схему!');
+
+    saveBtn.textContent = '⏳ Склейка PDF...';
+    try {
+      const { PDFDocument } = await ensurePdfLib();
+      const mergedPdf = await PDFDocument.create();
+      const regItems = new Array();
+      const aosrBuffers = new Array(), certBuffers = new Array(), schBuffers = new Array();
+      const addedCertIds = new Set();
+
+      const appendBytes = async (bytes, targetArr) => {
+        try {
+          const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: true });
+          const pages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
+          targetArr.push({ pages });
+          return pages.length;
+        } catch(e) { return 0; }
+      };
+      const appendFileId = async (fileId, targetArr) => {
+        const fb = await getBlobBytes(fileId);
+        return fb ? await appendBytes(fb.bytes, targetArr) : 0;
+      };
+
+      const allCertsAllSections = new Array('id/vent/certs','id/heat_itp/certs','id/vk/certs').flatMap(k => rec[k] || new Array());
+
+      for (const aObj of selA) {
+        const a = aObj.item;
+        let aPages = 0;
+        for (const pf of getFiles(a, 'pdf')) aPages += await appendFileId(pf.id, aosrBuffers);
+        if (aPages === 0) {
+          const genBytes = await renderAosrBlankPdfBytes(getMeta(), a);
+          aPages = await appendBytes(genBytes, aosrBuffers);
+        }
+        regItems.push({ type: 'АОСР', name: a.work || 'Скрытые работы', numDate: '№' + (a.num||'б/н') + ' от ' + (a.date||'—'), pages: aPages || 1 });
+
+        for (const cr of (a.certRefs || new Array())) {
+          if (addedCertIds.has(cr.id)) continue;
+          addedCertIds.add(cr.id);
+          const fc = allCertsAllSections.find(x => x.id === cr.id) || cr;
+          let cPages = 0;
+          const filesList = getFiles(fc, 'pdf');
+          for (const cf of filesList) cPages += await appendFileId(cf.id, certBuffers);
+          regItems.push({ type: 'Сертификат / Паспорт', name: fc.mat || 'Материал', numDate: '№' + (fc.num||'б/н') + (fc.valid ? ' до ' + fc.valid : ''), pages: cPages || 1 });
+        }
+      }
+
+      for (const sObj of selS) {
+        const s = sObj.item;
+        let sPages = 0;
+        for (const sf of getFiles(s, 'pdf')) sPages += await appendFileId(sf.id, schBuffers);
+        regItems.push({ type: 'Исп. схема', name: s.sys || 'Исполнительная схема', numDate: '№' + (s.num||'б/н'), pages: sPages || 1 });
+      }
+
+      const regBytes = await createRegistryPdfBytes(getMeta(), regItems);
+      const regDoc = await PDFDocument.load(regBytes);
+      const regPages = await mergedPdf.copyPages(regDoc, regDoc.getPageIndices());
+      regPages.forEach(pg => mergedPdf.addPage(pg));
+
+      aosrBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+      certBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+      schBuffers.forEach(b => b.pages.forEach(pg => mergedPdf.addPage(pg)));
+
+      const finalBytes = await mergedPdf.save();
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(new Array(finalBytes), { type: 'application/pdf' }));
+      const nameTag = selA.length === 1 ? 'АОСР_' + (selA.at(0).item.num || 'акт') : 'Комплект_ИД';
+      a.download = nameTag.replace(/[\\/:*?"<>|]/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+
+      saveBtn.textContent = 'Сохранить';
+      document.getElementById('modBg').classList.remove('open');
+    } catch (err) {
+      alert('Ошибка сборки PDF: ' + err.message);
+      saveBtn.textContent = '⬇️ Склеить и скачать PDF';
+    }
+  };
+  document.getElementById('modBg').classList.add('open');
+};
+
+document.getElementById("btnZip").onclick = window.openZipBuilder;
+
+
+async function renderAosrBlankPdfBytes(m, r) {
+  const { PDFDocument } = await ensurePdfLib();
+  const canvas = document.createElement('canvas');
+  canvas.width = 1654; canvas.height = 2339;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000000';
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 1.5;
+
+  const wrap = (txt, x, y, maxW, lh, underline=false) => {
+    const words = String(txt || ' ').split(' ');
+    let line = '', cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words.at(i) + ' ';
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line.trim(), x, cy);
+        if (underline) { ctx.beginPath(); ctx.moveTo(x, cy + 5); ctx.lineTo(x + maxW, cy + 5); ctx.stroke(); }
+        line = words.at(i) + ' '; cy += lh;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, cy);
+    if (underline) { ctx.beginPath(); ctx.moveTo(x, cy + 5); ctx.lineTo(x + maxW, cy + 5); ctx.stroke(); }
+    return cy + lh;
+  };
+
+  let y = 85;
+  const field = (lbl, val) => {
+    ctx.font = 'bold 20px "Times New Roman", serif';
+    y = wrap(lbl, 90, y, 1470, 24, false);
+    ctx.font = '20px "Times New Roman", serif';
+    y = wrap(val || ' ', 90, y, 1470, 25, true) + 6;
+  };
+
+  field('Объект капитального строительства:', m.obj);
+  field('Застройщик, технический заказчик:', m.cust);
+  field('Лицо, осуществляющее строительство:', m.gen);
+  field('Лицо, осуществляющее подготовку проектной документации:', m.proj);
+
+  y += 10;
+  ctx.font = 'bold 26px "Times New Roman", serif';
+  ctx.fillText('АКТ освидетельствования скрытых работ', 540, y); y += 34;
+  ctx.font = 'bold 22px "Times New Roman", serif';
+  ctx.fillText('№ ' + (r.num || '_____'), 90, y);
+  ctx.fillText(fmtDateRu(r.date), 1260, y);
+  ctx.beginPath(); ctx.moveTo(90, y + 5); ctx.lineTo(420, y + 5); ctx.moveTo(1250, y + 5); ctx.lineTo(1560, y + 5); ctx.stroke();
+  y += 34;
+
+  field('Представитель застройщика, технического заказчика по вопросам строительного контроля:', m.repCust);
+  field('Представитель лица, осуществляющего строительство:', m.repGen);
+  field('Представитель лица, осуществляющего строительство, по вопросам строительного контроля:', m.repSk);
+  field('Представитель лица, осуществляющего подготовку проектной документации:', m.repProj || 'не привлекался');
+  field('Представитель лица, выполнившего работы, подлежащие освидетельствованию:', m.repWork);
+
+  ctx.font = 'bold 20px "Times New Roman", serif';
+  ctx.fillText('произвели осмотр работ, выполненных:', 90, y);
+  ctx.font = '20px "Times New Roman", serif';
+  ctx.fillText(m.genShort || '', 470, y);
+  ctx.beginPath(); ctx.moveTo(465, y + 5); ctx.lineTo(1560, y + 5); ctx.stroke();
+  y += 30;
+
+  field('1. К освидетельствованию предъявлены следующие работы:', r.work);
+  field('2. Работы выполнены по проектной документации:', m.rdCipher);
+  field('3. При выполнении работ применены:', r.certs);
+  field('4. Предъявлены документы, подтверждающие соответствие работ предъявляемым требованиям:', r.schemesDoc || 'Исполнительная схема № 1');
+
+  ctx.font = 'bold 20px "Times New Roman", serif';
+  ctx.fillText('5. Даты:   начала работ:', 90, y);
+  ctx.font = '20px "Times New Roman", serif';
+  ctx.fillText(fmtDateRu(r.dateStart || r.date), 340, y);
+  ctx.font = 'bold 20px "Times New Roman", serif';
+  ctx.fillText('окончания работ:', 760, y);
+  ctx.font = '20px "Times New Roman", serif';
+  ctx.fillText(fmtDateRu(r.dateEnd || r.date), 960, y);
+  ctx.beginPath(); ctx.moveTo(335, y + 5); ctx.lineTo(720, y + 5); ctx.moveTo(955, y + 5); ctx.lineTo(1360, y + 5); ctx.stroke();
+  y += 30;
+
+  field('6. Работы выполнены в соответствии с:', m.rdCipher + ' ' + m.norms);
+  field('7. Разрешается производство последующих работ:', r.nextWork);
+
+  ctx.font = '20px "Times New Roman", serif';
+  ctx.fillText('Дополнительные сведения: нет.', 90, y); y += 26;
+  ctx.fillText('Акт составлен в ' + (m.copies || '4 (четырех)') + ' экземплярах.   Приложения: Согласно п.3 и п.4.', 90, y); y += 34;
+
+  const signs = new Array(
+    new Array(m.repCustSign, 'Представитель застройщика, технического заказчика по вопросам СК:'),
+    new Array(m.repGenSign, 'Представитель лица, осуществляющего строительство:'),
+    new Array(m.repSkSign, 'Представитель лица, осуществляющего строительство, по вопросам СК:'),
+    new Array(m.repProjSign, 'Представитель лица, осуществляющего подготовку проектной документации:'),
+    new Array(m.repWorkSign, 'Представитель лица, выполнившего работы:')
+  );
+
+  signs.forEach(pair => {
+    const pts = (pair.at(0) || '|').split('|');
+    if (y > 2240) return;
+    ctx.font = 'bold 18px "Times New Roman", serif';
+    ctx.fillText(pair.at(1), 90, y); y += 26;
+    ctx.font = '19px "Times New Roman", serif';
+    ctx.fillText((pts.at(0) || '').trim(), 90, y);
+    ctx.fillText((pts.at(1) || '').trim(), 1210, y);
+    ctx.beginPath();
+    ctx.moveTo(90, y + 4); ctx.lineTo(820, y + 4);
+    ctx.moveTo(860, y + 4); ctx.lineTo(1160, y + 4);
+    ctx.moveTo(1200, y + 4); ctx.lineTo(1560, y + 4);
+    ctx.stroke();
+    ctx.font = '13px "Times New Roman", serif';
+    ctx.fillText('(должность, реквизиты документа)', 330, y + 17);
+    ctx.fillText('(подпись)', 980, y + 17);
+    ctx.fillText('(фамилия, инициалы)', 1310, y + 17);
+    y += 36;
+  });
+
+  const png = canvas.toDataURL('image/png');
+  const pdfDoc = await PDFDocument.create();
+  const page = pdfDoc.addPage(new Array(595.28, 841.89));
+  const img = await pdfDoc.embedPng(png);
+  page.drawImage(img, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  return await pdfDoc.save();
+}
+
+
+
+async function renderAosrBlankPdfBytes(m, r) {
+  const { PDFDocument } = await ensurePdfLib();
+  const pdfDoc = await PDFDocument.create();
+
+  const makeSheet = () => {
+    const c = document.createElement('canvas');
+    c.width = 1654; c.height = 2339;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#000000'; ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.5;
+    return { c, ctx };
+  };
+
+  const wrap = (ctx, txt, x, y, maxW, lh, underline=false) => {
+    const words = String(txt || ' ').split(' ');
+    let line = '', cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words.at(i) + ' ';
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line.trim(), x, cy);
+        if (underline) { ctx.beginPath(); ctx.moveTo(x, cy + 6); ctx.lineTo(x + maxW, cy + 6); ctx.stroke(); }
+        line = words.at(i) + ' '; cy += lh;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, cy);
+    if (underline) { ctx.beginPath(); ctx.moveTo(x, cy + 6); ctx.lineTo(x + maxW, cy + 6); ctx.stroke(); }
+    return cy + lh;
+  };
+
+  // === СТРАНИЦА 1 ===
+  const s1 = makeSheet();
+  let y1 = 100;
+  const f1 = (lbl, val) => {
+    s1.ctx.font = 'bold 22px "Times New Roman", serif';
+    y1 = wrap(s1.ctx, lbl, 100, y1, 1450, 28, false);
+    s1.ctx.font = '22px "Times New Roman", serif';
+    y1 = wrap(s1.ctx, val || ' ', 100, y1, 1450, 29, true) + 12;
+  };
+
+  f1('Объект капитального строительства:', m.obj);
+  f1('Застройщик, технический заказчик:', m.cust);
+  f1('Лицо, осуществляющее строительство:', m.gen);
+  f1('Лицо, осуществляющее подготовку проектной документации:', m.proj);
+
+  y1 += 14;
+  s1.ctx.font = 'bold 30px "Times New Roman", serif';
+  s1.ctx.fillText('АКТ освидетельствования скрытых работ', 510, y1); y1 += 42;
+  s1.ctx.font = 'bold 24px "Times New Roman", serif';
+  s1.ctx.fillText('№ ' + (r.num || '_____'), 100, y1);
+  s1.ctx.fillText(fmtDateRu(r.date), 1240, y1);
+  s1.ctx.beginPath(); s1.ctx.moveTo(100, y1 + 6); s1.ctx.lineTo(440, y1 + 6); s1.ctx.moveTo(1230, y1 + 6); s1.ctx.lineTo(1550, y1 + 6); s1.ctx.stroke();
+  y1 += 42;
+
+  f1('Представитель застройщика, технического заказчика по вопросам строительного контроля:', m.repCust);
+  f1('Представитель лица, осуществляющего строительство:', m.repGen);
+  f1('Представитель лица, осуществляющего строительство, по вопросам строительного контроля:', m.repSk);
+  f1('Представитель лица, осуществляющего подготовку проектной документации:', m.repProj || 'не привлекался');
+  f1('Представитель лица, выполнившего работы, подлежащие освидетельствованию:', m.repWork);
+
+  s1.ctx.font = 'bold 22px "Times New Roman", serif';
+  s1.ctx.fillText('произвели осмотр работ, выполненных:', 100, y1);
+  s1.ctx.font = '22px "Times New Roman", serif';
+  s1.ctx.fillText(m.genShort || '', 510, y1);
+  s1.ctx.beginPath(); s1.ctx.moveTo(505, y1 + 6); s1.ctx.lineTo(1550, y1 + 6); s1.ctx.stroke();
+  y1 += 38;
+
+  f1('1. К освидетельствованию предъявлены следующие работы:', r.work);
+  f1('2. Работы выполнены по проектной документации:', m.rdCipher);
+  f1('3. При выполнении работ применены:', r.certs);
+  f1('4. Предъявлены документы, подтверждающие соответствие работ предъявляемым требованиям:', r.schemesDoc || 'Исполнительная схема № 1');
+
+  // === СТРАНИЦА 2 ===
+  const s2 = makeSheet();
+  let y2 = 110;
+  const f2 = (lbl, val) => {
+    s2.ctx.font = 'bold 22px "Times New Roman", serif';
+    y2 = wrap(s2.ctx, lbl, 100, y2, 1450, 28, false);
+    s2.ctx.font = '22px "Times New Roman", serif';
+    y2 = wrap(s2.ctx, val || ' ', 100, y2, 1450, 29, true) + 14;
+  };
+
+  s2.ctx.font = 'bold 22px "Times New Roman", serif';
+  s2.ctx.fillText('5. Даты:   начала работ:', 100, y2);
+  s2.ctx.font = '22px "Times New Roman", serif';
+  s2.ctx.fillText(fmtDateRu(r.dateStart || r.date), 370, y2);
+  s2.ctx.font = 'bold 22px "Times New Roman", serif';
+  s2.ctx.fillText('окончания работ:', 800, y2);
+  s2.ctx.font = '22px "Times New Roman", serif';
+  s2.ctx.fillText(fmtDateRu(r.dateEnd || r.date), 1020, y2);
+  s2.ctx.beginPath(); s2.ctx.moveTo(365, y2 + 6); s2.ctx.lineTo(760, y2 + 6); s2.ctx.moveTo(1015, y2 + 6); s2.ctx.lineTo(1450, y2 + 6); s2.ctx.stroke();
+  y2 += 44;
+
+  f2('6. Работы выполнены в соответствии с:', m.rdCipher + ' ' + m.norms);
+  f2('7. Разрешается производство последующих работ:', r.nextWork);
+
+  s2.ctx.font = '22px "Times New Roman", serif';
+  s2.ctx.fillText('Дополнительные сведения: нет.', 100, y2); y2 += 36;
+  s2.ctx.fillText('Акт составлен в ' + (m.copies || '4 (четырех)') + ' экземплярах.', 100, y2); y2 += 36;
+  s2.ctx.fillText('Приложения: Согласно п.3 и п.4.', 100, y2); y2 += 55;
+
+  const signs = new Array(
+    new Array(m.repCustSign, 'Представитель застройщика, технического заказчика по вопросам строительного контроля:'),
+    new Array(m.repGenSign, 'Представитель лица, осуществляющего строительство:'),
+    new Array(m.repSkSign, 'Представитель лица, осуществляющего строительство, по вопросам строительного контроля:'),
+    new Array(m.repProjSign, 'Представитель лица, осуществляющего подготовку проектной документации:'),
+    new Array(m.repWorkSign, 'Представитель лица, выполнившего работы, подлежащие освидетельствованию:')
+  );
+
+  signs.forEach(pair => {
+    const pts = (pair.at(0) || '|').split('|');
+    s2.ctx.font = 'bold 21px "Times New Roman", serif';
+    s2.ctx.fillText(pair.at(1), 100, y2); y2 += 42;
+    s2.ctx.font = '21px "Times New Roman", serif';
+    s2.ctx.fillText((pts.at(0) || '').trim(), 100, y2);
+    s2.ctx.fillText((pts.at(1) || '').trim(), 1200, y2);
+    s2.ctx.beginPath();
+    s2.ctx.moveTo(100, y2 + 6); s2.ctx.lineTo(830, y2 + 6);
+    s2.ctx.moveTo(870, y2 + 6); s2.ctx.lineTo(1160, y2 + 6);
+    s2.ctx.moveTo(1195, y2 + 6); s2.ctx.lineTo(1550, y2 + 6);
+    s2.ctx.stroke();
+    s2.ctx.font = '15px "Times New Roman", serif';
+    s2.ctx.fillText('(должность, реквизиты документа)', 330, y2 + 22);
+    s2.ctx.fillText('(подпись)', 985, y2 + 22);
+    s2.ctx.fillText('(фамилия, инициалы)', 1305, y2 + 22);
+    y2 += 68;
+  });
+
+  for (const sheet of new Array(s1, s2)) {
+    const img = await pdfDoc.embedPng(sheet.c.toDataURL('image/png'));
+    const pg = pdfDoc.addPage(new Array(595.28, 841.89));
+    pg.drawImage(img, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  }
+  return await pdfDoc.save();
+}
+
+const fmtDateShort = iso => { if(!iso)return ''; const p=iso.split('-'); return p.length===3 ? p.at(2)+'.'+p.at(1)+'.'+p.at(0) : iso; };
+
+async function renderAosrBlankPdfBytes(m, r) {
+  const { PDFDocument } = await ensurePdfLib();
+  const pdfDoc = await PDFDocument.create();
+
+  const makePage = () => {
+    const c = document.createElement('canvas');
+    c.width = 1654; c.height = 2339;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#000000'; ctx.strokeStyle = '#000000'; ctx.lineWidth = 1.4;
+    return { c, ctx };
+  };
+
+  const drawTextLines = (ctx, txt, x, y, maxW, lh, font, underline=false) => {
+    ctx.font = font;
+    const words = String(txt || ' ').split(' ');
+    let line = '', cy = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words.at(i) + ' ';
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line.trim(), x, cy);
+        if (underline) { ctx.beginPath(); ctx.moveTo(x, cy + 5); ctx.lineTo(x + maxW, cy + 5); ctx.stroke(); }
+        line = words.at(i) + ' '; cy += lh;
+      } else line = test;
+    }
+    ctx.fillText(line.trim(), x, cy);
+    if (underline) { ctx.beginPath(); ctx.moveTo(x, cy + 5); ctx.lineTo(x + maxW, cy + 5); ctx.stroke(); }
+    return cy + lh;
+  };
+
+  const drawHint = (ctx, hintTxt, x, y, maxW) => {
+    if (!hintTxt) return y;
+    ctx.font = '13px "Times New Roman", serif';
+    const words = hintTxt.split(' ');
+    let line = '', cy = y - 6;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words.at(i) + ' ';
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        const w = ctx.measureText(line.trim()).width;
+        ctx.fillText(line.trim(), x + (maxW - w) / 2, cy);
+        line = words.at(i) + ' '; cy += 15;
+      } else line = test;
+    }
+    const w = ctx.measureText(line.trim()).width;
+    ctx.fillText(line.trim(), x + (maxW - w) / 2, cy);
+    return cy + 16;
+  };
+
+  const p1 = makePage();
+  let y = 90;
+  const f1 = (lbl, val, hint) => {
+    y = drawTextLines(p1.ctx, lbl, 100, y, 1450, 24, 'bold 20px "Times New Roman", serif', false);
+    y = drawTextLines(p1.ctx, val || ' ', 100, y + 2, 1450, 26, 'italic 20px "Times New Roman", serif', true);
+    y = drawHint(p1.ctx, hint, 100, y, 1450) + 4;
+  };
+
+  f1('Объект капитального строительства:', m.obj, '(наименование объекта капитального строительства в соответствии с проектной документацией, почтовый или строительный адрес объекта капитального строительства)');
+  f1('Застройщик, технический заказчик, лицо, ответственное за эксплуатацию здания, сооружения, или региональный оператор:', m.cust, '(полное наименование, ОГРН, ИНН, адрес юридического лица в пределах его места нахождения, СРО)');
+  f1('Лицо, осуществляющее строительство, реконструкцию, капитальный ремонт:', m.gen, '(полное наименование, ОГРН, ИНН, адрес юридического лица в пределах его места нахождения, СРО)');
+  f1('Лицо, осуществляющее подготовку проектной документации:', m.proj, '(полное наименование, ОГРН, ИНН, адрес юридического лица в пределах его места нахождения, СРО)');
+
+  y += 8;
+  p1.ctx.font = 'bold 25px "Times New Roman", serif';
+  p1.ctx.fillText('АКТ', 795, y); y += 28;
+  p1.ctx.fillText('освидетельствования скрытых работ', 610, y); y += 34;
+
+  p1.ctx.font = '20px "Times New Roman", serif';
+  p1.ctx.fillText('№', 100, y);
+  p1.ctx.font = 'italic 21px "Times New Roman", serif';
+  p1.ctx.fillText(r.num || '_____', 155, y);
+  const dStr = fmtDateShort(r.date) || fmtDateRu(r.date);
+  p1.ctx.fillText(dStr, 1380, y);
+  p1.ctx.beginPath(); p1.ctx.moveTo(145, y + 5); p1.ctx.lineTo(420, y + 5); p1.ctx.moveTo(1320, y + 5); p1.ctx.lineTo(1550, y + 5); p1.ctx.stroke();
+  y += 34;
+
+  f1('Представитель застройщика, технического заказчика, лица, ответственного за эксплуатацию здания, сооружения, или регионального оператора по вопросам строительного контроля:', m.repCust, '(должность, фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия)');
+  f1('Представитель лица, осуществляющего строительство, реконструкцию, капитальный ремонт', m.repGen, '(должность, фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия)');
+  f1('Представитель лица, осуществляющего строительство, реконструкцию, капитальный ремонт, по вопросам строительного контроля', m.repSk, '(должность, фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия)');
+  f1('Представитель лица, осуществляющего подготовку проектной документации', m.repProj || ' ', '(должность, фамилия, инициалы, реквизиты распорядительного документа)');
+  f1('Представитель лица, выполнившего работы, подлежащие освидетельствованию', m.repWork, '(должность, фамилия, инициалы, реквизиты распорядительного документа, подтверждающего полномочия)');
+
+  p1.ctx.font = 'bold 20px "Times New Roman", serif';
+  p1.ctx.fillText('произвели осмотр работ, выполненных:', 100, y);
+  p1.ctx.font = 'italic 20px "Times New Roman", serif';
+  p1.ctx.fillText(m.genShort || '', 500, y);
+  p1.ctx.beginPath(); p1.ctx.moveTo(490, y + 5); p1.ctx.lineTo(1550, y + 5); p1.ctx.stroke();
+  y = drawHint(p1.ctx, '(наименование лица, осуществляющего строительство, выполнившего работы)', 490, y + 24, 1060);
+
+  p1.ctx.font = 'bold 20px "Times New Roman", serif';
+  p1.ctx.fillText('и составили настоящий акт о нижеследующем:', 100, y); y += 28;
+  f1('1. К освидетельствованию предъявлены следующие работы:', r.work, '(наименование скрытых работ)');
+
+
+  const p2 = makePage();
+  let y2 = 100;
+  const f2 = (lbl, val, hint) => {
+    y2 = drawTextLines(p2.ctx, lbl, 100, y2, 1450, 25, 'bold 20px "Times New Roman", serif', false);
+    y2 = drawTextLines(p2.ctx, val || ' ', 100, y2 + 2, 1450, 27, 'italic 20px "Times New Roman", serif', true);
+    y2 = drawHint(p2.ctx, hint, 100, y2, 1450) + 6;
+  };
+
+  f2('2. Работы выполнены по проектной документации:', m.rdCipher, '(номер, другие реквизиты чертежа, наименование проектной и/или рабочей документации)');
+  f2('3. При выполнении работ применены', r.certs, '(наименование строительных материалов, изделий, реквизиты сертификатов)');
+  f2('4. Предъявлены документы, подтверждающие соответствие работ предъявляемым к ним требованиям:', r.schemesDoc || 'Исполнительная схема № 1', '(исполнительные схемы и чертежи, результаты экспертиз, обследований, испытаний)');
+
+  p2.ctx.font = 'bold 20px "Times New Roman", serif';
+  p2.ctx.fillText('5. Даты:   начала работ', 100, y2);
+  p2.ctx.font = 'italic 20px "Times New Roman", serif';
+  p2.ctx.fillText(fmtDateRu(r.dateStart || r.date), 350, y2);
+  p2.ctx.beginPath(); p2.ctx.moveTo(320, y2 + 5); p2.ctx.lineTo(660, y2 + 5); p2.ctx.stroke();
+  y2 += 30;
+  p2.ctx.font = 'bold 20px "Times New Roman", serif';
+  p2.ctx.fillText('окончания работ', 180, y2);
+  p2.ctx.font = 'italic 20px "Times New Roman", serif';
+  p2.ctx.fillText(fmtDateRu(r.dateEnd || r.date), 350, y2);
+  p2.ctx.beginPath(); p2.ctx.moveTo(320, y2 + 5); p2.ctx.lineTo(660, y2 + 5); p2.ctx.stroke();
+  y2 += 36;
+
+  f2('6. Работы выполнены в соответствии с', m.rdCipher + '. ' + m.norms, '(наименование и структурные единицы технических регламентов, СП, разделы РД)');
+  f2('7. Разрешается производство последующих работ', r.nextWork, '(наименование работ, конструкций, участков сетей инженерно-технического обеспечения)');
+
+  p2.ctx.font = 'bold 20px "Times New Roman", serif';
+  p2.ctx.fillText('Дополнительные сведения', 100, y2); y2 += 26;
+  p2.ctx.font = 'italic 20px "Times New Roman", serif';
+  p2.ctx.fillText('нет', 100, y2);
+  p2.ctx.beginPath(); p2.ctx.moveTo(100, y2 + 5); p2.ctx.lineTo(1550, y2 + 5); p2.ctx.stroke();
+  y2 += 34;
+
+  p2.ctx.font = '20px "Times New Roman", serif';
+  p2.ctx.fillText('Акт составлен в ' + (m.copies || '4 (четырех)') + ' экземплярах.', 100, y2); y2 += 28;
+  p2.ctx.font = 'bold 20px "Times New Roman", serif';
+  p2.ctx.fillText('Приложения:', 100, y2); y2 += 26;
+  p2.ctx.font = 'italic 20px "Times New Roman", serif';
+  p2.ctx.fillText('Согласно п.3 и п.4', 100, y2);
+  p2.ctx.beginPath(); p2.ctx.moveTo(100, y2 + 5); p2.ctx.lineTo(1550, y2 + 5); p2.ctx.stroke();
+  y2 += 48;
+
+  const signs = new Array(
+    new Array(m.repCustSign, 'Представитель застройщика или технического заказчика по вопросам строительного контроля:'),
+    new Array(m.repGenSign, 'Представитель лица, осуществляющего строительство:'),
+    new Array(m.repSkSign, 'Представитель лица, осуществляющего строительство, по вопросам строительного контроля (специалист по организации строительства):'),
+    new Array(m.repProjSign, 'Представитель лица, осуществляющего подготовку проектной документации, в случаях, когда авторский надзор осуществляется'),
+    new Array(m.repWorkSign, 'Представитель лица, выполнившего работы, подлежащие освидетельствованию')
+  );
+
+  signs.forEach(pair => {
+    const pts = (pair.at(0) || '|').split('|');
+    y2 = drawTextLines(p2.ctx, pair.at(1), 100, y2, 1450, 24, 'bold 19px "Times New Roman", serif', false);
+    y2 += 18;
+    p2.ctx.font = 'italic 19px "Times New Roman", serif';
+    p2.ctx.fillText((pts.at(0) || '').trim(), 100, y2);
+    const fio = (pts.at(1) || '').trim();
+    const fioW = p2.ctx.measureText(fio).width;
+    p2.ctx.fillText(fio, 1545 - fioW, y2);
+    p2.ctx.beginPath(); p2.ctx.moveTo(100, y2 + 5); p2.ctx.lineTo(1550, y2 + 5); p2.ctx.stroke();
+    p2.ctx.font = '13px "Times New Roman", serif';
+    p2.ctx.fillText('(подпись)', 1180, y2 + 18);
+    y2 += 42;
+  });
+
+  for (const sh of new Array(p1, p2)) {
+    const img = await pdfDoc.embedPng(sh.c.toDataURL('image/png'));
+    const pg = pdfDoc.addPage(new Array(595.28, 841.89));
+    pg.drawImage(img, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  }
+  return await pdfDoc.save();
+}
+</script></body></html>
