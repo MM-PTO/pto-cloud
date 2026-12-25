@@ -631,8 +631,9 @@ function renderWork() {
   }
   bar.appendChild(fg);
   const act=el('div'); act.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
-  if(curType==='vor'){const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);}  if(curType==='vor'){
-    const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);
+  if(curType==='vor'){const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);
+const bDel=el('button','btn','🗑️ Удалить выбранные');bDel.id='btnDelVor';bDel.style.cssText='display:none;background:#dc2626;color:#fff;';bDel.onclick=()=>{if(confirm('Удалить выбранные позиции ('+selIds.size+')?')){p.rec[curPath]=p.rec[curPath].filter(x=>!selIds.has(x.id));selIds.clear();save();renderWork();}};act.appendChild(bDel);
+
     const vInp=el('input'); vInp.type='file'; vInp.accept='.xlsx,.xls,.csv'; vInp.style.display='none';
     const bImpV=el('button','btn bo','📥 Импорт Excel / CSV'); bImpV.onclick=()=>vInp.click();
     vInp.onchange=async ev=>{
@@ -726,7 +727,29 @@ function renderWork() {
       cont.appendChild(grid); return;
     }
     const tw=el('div','tw'), tbl=el('table'), thd=el('thead'), trh=el('tr'), sch=SCHEMAS[curType];
-    if(curType==='vor'){const th=el('th');th.style.width='34px';trh.appendChild(th);}
+        const updVorBtns=()=>{
+      const b=document.getElementById('btnGenVor'), bd=document.getElementById('btnDelVor');
+      if(b){b.style.display=selIds.size?'inline-flex':'none';b.textContent='📄 Создать АОСР ('+selIds.size+')';}
+      if(bd){bd.style.display=selIds.size?'inline-flex':'none';bd.textContent='🗑️ Удалить ('+selIds.size+')';}
+    };
+    if(curType==='vor'){
+      const th=el('th');th.style.width='34px';
+      const cbAll=el('input');cbAll.type='checkbox';cbAll.title='Выбрать все отфильтрованные строки';
+      cbAll.checked=rows.length>0 && rows.every(r=>selIds.has(r.id));
+      cbAll.onchange=()=>{
+        rows.forEach(r=>cbAll.checked?selIds.add(r.id):selIds.delete(r.id));
+        tb.querySelectorAll('tr').forEach((trEl,idx)=>{
+          const rObj=rows[idx]; if(!rObj)return;
+          const ch=selIds.has(rObj.id);
+          trEl.className=ch?'sel':'';
+          const box=trEl.querySelector('input[type="checkbox"]');
+          if(box)box.checked=ch;
+        });
+        updVorBtns();
+      };
+      th.appendChild(cbAll);trh.appendChild(th);
+    }
+
     sch.forEach(c=>trh.appendChild(el('th','',c.l)));
     if(curType==='vor'){trh.appendChild(el('th','','Закрыто'));trh.appendChild(el('th','','Остаток'));trh.appendChild(el('th','','Этажи'));}
     trh.appendChild(el('th','','Действия')); thd.appendChild(trh); tbl.appendChild(thd);
@@ -736,7 +759,7 @@ function renderWork() {
       const tr=el('tr'); if(selIds.has(r.id))tr.className='sel';
       if(curType==='vor'){
         const td=el('td'), cb=el('input'); cb.type='checkbox'; cb.checked=selIds.has(r.id);
-        cb.onchange=()=>{if(cb.checked){selIds.add(r.id);tr.className='sel';}else{selIds.delete(r.id);tr.className='';}const b=document.getElementById('btnGenVor');if(b){b.style.display=selIds.size?'inline-flex':'none';b.textContent='📄 Создать АОСР ('+selIds.size+')';}};
+        cb.onchange=()=>{if(cb.checked){selIds.add(r.id);tr.className='sel';}else{selIds.delete(r.id);tr.className='';}updVorBtns();};
         td.appendChild(cb); tr.appendChild(td);
       }
       sch.forEach(c=>{
