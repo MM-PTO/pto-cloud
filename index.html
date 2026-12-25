@@ -661,41 +661,30 @@ const bDel=el('button','btn','🗑️ Удалить выбранные');bDel.i
           rowsData = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
         }
         if(rowsData.length < 2) return alert('Таблица пустая или не распознана');
-            const hdr = rowsData[0].map(h=>String(h).toLowerCase());
+        const hdr = rowsData[0].map(h=>String(h).toLowerCase());
         const findCol = keys => hdr.findIndex(h=>keys.some(k=>h.includes(k)));
         let iSys = findCol(['систем']), iName = findCol(['наимен','материал','работ','позиц']), iUnit = findCol(['ед']), iRd = findCol(['рд','проект','кол']), iFact = findCol(['факт']), iFlr = findCol(['этаж']), iNote = findCol(['примеч']);
-        if(iName === -1){ iSys=0; iName=1; iUnit=2; iRd=3; iFact=4; iFlr=-1; iNote=-1; }
+        if(iName === -1){ iSys=0; iName=1; iUnit=2; iRd=3; iFact=4; iFlr=5; iNote=6; }
         if(!p.rec[curPath]) p.rec[curPath] = [];
-        let added = 0, curSys = '';
-        const cleanNum = v => Math.round((parseFloat(String(v||'0').replace(/\s+/g,'').replace(',','.')) || 0) * 100) / 100;
+        let added = 0;
         for(let i=1; i<rowsData.length; i++){
           const r = rowsData[i];
           const nameVal = String(r[iName]||'').trim();
           if(!nameVal || nameVal.toLowerCase().startsWith('итого')) continue;
-          const unitVal = iUnit>-1 ? String(r[iUnit]||'').trim() : '';
-          const rdNum = cleanNum(r[iRd]);
-          const factNum = iFact>-1 ? (cleanNum(r[iFact]) || rdNum) : rdNum;
-          const rowSys = iSys>-1 ? String(r[iSys]||'').trim() : '';
-          if(!unitVal && rdNum === 0 && factNum === 0){
-            curSys = nameVal;
-            continue;
-          }
-          if(rowSys) curSys = rowSys;
-          let flrVal = iFlr>-1 ? String(r[iFlr]||'').trim() : '';
-          if(flrVal && !/(этаж|эт\.|подвал|кровл|тех)/i.test(flrVal)) flrVal = '';
+          const rdNum = parseFloat(String(r[iRd]||'0').replace(/\s+/g,'').replace(',','.')) || 0;
+          const factNum = iFact>-1 ? (parseFloat(String(r[iFact]||'').replace(/\s+/g,'').replace(',','.')) || rdNum) : rdNum;
           p.rec[curPath].push({
             id: Date.now() + i,
-            sys: curSys,
+            sys: iSys>-1 ? String(r[iSys]||'').trim() : '',
             name: nameVal,
-            unit: unitVal || 'шт.',
+            unit: iUnit>-1 ? String(r[iUnit]||'').trim() : 'шт.',
             rd: rdNum,
             fact: factNum,
-            flr: flrVal,
+            flr: iFlr>-1 ? String(r[iFlr]||'').trim() : '',
             note: iNote>-1 ? String(r[iNote]||'').trim() : ''
           });
           added++;
         }
-
         save(); renderWork();
         alert('Успешно загружено позиций ВОР: ' + added);
       } catch(err) {
@@ -1123,16 +1112,31 @@ function loadPdfLibFromDb() {
 }
 async function ensurePdfLib() {
   if (window.PDFLib) return window.PDFLib;
-  await new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = 'pdf-lib.min.js';
-    s.onload = res;
-    s.onerror = () => rej(new Error('Не удалось загрузить pdf-lib.min.js'));
-    document.head.appendChild(s);
+  const cached = await loadPdfLibFromDb();
+  if (cached) {
+    (0, eval)(cached);
+    if (window.PDFLib) return window.PDFLib;
+  }
+  return new Promise((res, rej) => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.js';
+    alert('Для офлайн-склейки PDF укажите файл pdf-lib.min.js (один раз, он сохранится в базу браузера навсегда).');
+    inp.onchange = e => {
+      const f = e.target.files.item(0);
+      if (!f) return rej(new Error('Файл pdf-lib.min.js не выбран'));
+      const r = new FileReader();
+      r.onload = async ev => {
+        const code = ev.target.result;
+        (0, eval)(code);
+        if (!window.PDFLib) return rej(new Error('Выбран неверный файл (нужен pdf-lib.min.js)'));
+        await savePdfLibToDb(code);
+        res(window.PDFLib);
+      };
+      r.readAsText(f);
+    };
+    inp.click();
   });
-  return window.PDFLib;
-}
-
 }
 
 
