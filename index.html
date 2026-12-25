@@ -445,7 +445,8 @@ const TREE = new Array(
 const SCHEMAS = {
   rd_pdf:new Array({k:'cipher',l:'Шифр',t:'text'},{k:'name',l:'Наименование',t:'text'},{k:'pdf',l:'Файлы PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В производство работ','Корректировка','Аннулирован')},{k:'date',l:'Дата',t:'date'}),
   rd_dwg:new Array({k:'cipher',l:'Шифр',t:'text'},{k:'name',l:'Наименование',t:'text'},{k:'dwg',l:'Файлы DWG',t:'dwg',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В производство работ','Корректировка','Аннулирован')},{k:'date',l:'Дата',t:'date'}),
-  certs_pdf:new Array({k:'num',l:'№ Сертификата / Паспорта',t:'text'},{k:'mat',l:'Материал / Оборудование',t:'text'},{k:'valid',l:'Срок действия',t:'date'},{k:'org',l:'Поставщик',t:'text'},{k:'pdf',l:'Скан PDF',t:'pdf',full:true}),
+  certs_pdf:new Array({k:'num',l:'№ Сертификата / Паспорта',t:'text'},{k:'mat',l:'Материал / Оборудование',t:'text'},{k:'validFrom',l:'Срок действия от',t:'date'},{k:'valid',l:'Срок действия до',t:'date'}
+,{k:'org',l:'Поставщик',t:'text'},{k:'pdf',l:'Скан PDF',t:'pdf',full:true}),
   aosr_pdf:new Array({k:'num',l:'№ акта',t:'text'},{k:'date',l:'Дата акта',t:'date'},{k:'dateStart',l:'5. Начало работ',t:'date'},{k:'dateEnd',l:'5. Окончание работ',t:'date'},{k:'work',l:'1. Предъявленные работы',t:'textarea',full:true},{k:'certs',l:'3. Материалы и сертификаты',t:'textarea',full:true},{k:'schemesDoc',l:'4. Исполнительные схемы',t:'text'},{k:'nextWork',l:'7. Последующие работы',t:'textarea',full:true},{k:'regText',l:'Реестр №1 (Материал | Документ | № | Дата | Орг. | Стр.)',t:'textarea',full:true},{k:'pdf',l:'Скан акта PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')}),
   schemes_pdf:new Array({k:'num',l:'№ Схемы',t:'text'},{k:'sys',l:'Система / Участок',t:'text'},{k:'dev',l:'Отклонения от РД',t:'text'},{k:'pdf',l:'Схемы PDF',t:'pdf',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')}),
   schemes_dwg:new Array({k:'num',l:'№ Схемы',t:'text'},{k:'sys',l:'Система / Участок',t:'text'},{k:'dev',l:'Отклонения от РД',t:'text'},{k:'dwg',l:'Чертежи DWG',t:'dwg',full:true},{k:'status',l:'Статус',t:'select',opts:new Array('В работе','На подписи','Подписано','Замечания')}),
@@ -706,8 +707,8 @@ document.getElementById('cpClose').onclick=()=>document.getElementById('cpBg').c
 document.getElementById('cpCancel').onclick=()=>document.getElementById('cpBg').classList.remove('open');
 document.getElementById('cpApply').onclick=()=>{
   const p=db.projs[db.cur], picked=(p.rec[getCertPath(curPath)]||new Array()).filter(c=>pickCerts.has(c.id));
-  picked.forEach(c=>edCerts.push({id:c.id,mat:c.mat,num:c.num,valid:c.valid,org:c.org}));
-  const rf=document.getElementById('f_regText'); if(rf)rf.value=edCerts.map(c=>c.mat+' | Паспорт / Сертификат | '+(c.num||'б/н')+' | '+(c.valid||'')+' | '+(c.org||'Поставщик')+' | 1').join(NL);
+ picked.forEach(c=>edCerts.push({id:c.id,mat:c.mat,num:c.num,validFrom:c.validFrom,valid:c.valid,org:c.org}));
+const rf=document.getElementById('f_regText'); if(rf)rf.value=edCerts.map(c=>c.mat+' | Паспорт / Сертификат | '+(c.num||'б/н')+' | '+(c.validFrom?'с '+c.validFrom+' ':'')+(c.valid?'по '+c.valid:'')+' | '+(c.org||'Поставщик')+' | 1').join(NL);
   document.getElementById('cpBg').classList.remove('open');
 };
 document.getElementById('btnTheme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',cur);};
@@ -890,7 +891,7 @@ window.openZipBuilder = function() {
           if (fc && fc.pdfFiles) {
             for (const cf of getFiles(fc, 'pdf')) cPages += await appendPdfFile(cf.id, certBuffers);
           }
-          regItems.push({ type: 'Сертификат / Паспорт', name: fc.mat || 'Материал', numDate: '№' + (fc.num||'б/н') + (fc.valid ? ' до ' + fc.valid : ''), pages: cPages || 1 });
+          regItems.push({ type: 'Сертификат / Паспорт', name: fc.mat || 'Материал', numDate: '№' + (fc.num||'б/н') + (fc.validFrom ? ' с ' + fc.validFrom : '') + (fc.valid ? ' по ' + fc.valid : ''), pages: cPages || 1 });
         }
       }
 
