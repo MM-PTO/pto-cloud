@@ -631,7 +631,68 @@ function renderWork() {
   }
   bar.appendChild(fg);
   const act=el('div'); act.style.cssText='display:flex;gap:8px;flex-wrap:wrap;';
-  if(curType==='vor'){const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);}
+  if(curType==='vor'){const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);}  if(curType==='vor'){
+    const bg=el('button','btn bg','📄 Создать АОСР');bg.id='btnGenVor';bg.style.display='none';bg.onclick=()=>createAosrFromVor(all,flrSel?flrSel.value:'');act.appendChild(bg);
+    const vInp=el('input'); vInp.type='file'; vInp.accept='.xlsx,.xls,.csv'; vInp.style.display='none';
+    const bImpV=el('button','btn bo','📥 Импорт Excel / CSV'); bImpV.onclick=()=>vInp.click();
+    vInp.onchange=async ev=>{
+      const f=ev.target.files[0]; if(!f)return;
+      try {
+        let rowsData = [];
+        if(f.name.toLowerCase().endsWith('.csv')){
+          const buf = await f.arrayBuffer();
+          let txt = new TextDecoder('utf-8').decode(buf);
+          if(txt.includes('')) txt = new TextDecoder('windows-1251').decode(buf);
+          const sep = txt.indexOf(';') > -1 ? ';' : ',';
+          rowsData = txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(sep).map(c=>c.replace(/^"|"$/g,'').trim()));
+        } else {
+          if(!window.XLSX){
+            await new Promise((res,rej)=>{
+              const s=document.createElement('script');
+              s.src='https://sheetjs.com';
+              s.onload=res; s.onerror=()=>rej(new Error('Не удалось загрузить парсер Excel. Сохраните файл как CSV (разделители - запятые).'));
+              document.head.appendChild(s);
+            });
+          }
+          const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rowsData = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+        }
+        if(rowsData.length < 2) return alert('Таблица пустая или не распознана');
+        const hdr = rowsData[0].map(h=>String(h).toLowerCase());
+        const findCol = keys => hdr.findIndex(h=>keys.some(k=>h.includes(k)));
+        let iSys = findCol(['систем']), iName = findCol(['наимен','материал','работ','позиц']), iUnit = findCol(['ед']), iRd = findCol(['рд','проект','кол']), iFact = findCol(['факт']), iFlr = findCol(['этаж']), iNote = findCol(['примеч']);
+        if(iName === -1){ iSys=0; iName=1; iUnit=2; iRd=3; iFact=4; iFlr=5; iNote=6; }
+        if(!p.rec[curPath]) p.rec[curPath] = [];
+        let added = 0;
+        for(let i=1; i<rowsData.length; i++){
+          const r = rowsData[i];
+          const nameVal = String(r[iName]||'').trim();
+          if(!nameVal || nameVal.toLowerCase().startsWith('итого')) continue;
+          const rdNum = parseFloat(String(r[iRd]||'0').replace(/\s+/g,'').replace(',','.')) || 0;
+          const factNum = iFact>-1 ? (parseFloat(String(r[iFact]||'').replace(/\s+/g,'').replace(',','.')) || rdNum) : rdNum;
+          p.rec[curPath].push({
+            id: Date.now() + i,
+            sys: iSys>-1 ? String(r[iSys]||'').trim() : '',
+            name: nameVal,
+            unit: iUnit>-1 ? String(r[iUnit]||'').trim() : 'шт.',
+            rd: rdNum,
+            fact: factNum,
+            flr: iFlr>-1 ? String(r[iFlr]||'').trim() : '',
+            note: iNote>-1 ? String(r[iNote]||'').trim() : ''
+          });
+          added++;
+        }
+        save(); renderWork();
+        alert('Успешно загружено позиций ВОР: ' + added);
+      } catch(err) {
+        alert('Ошибка импорта: ' + err.message);
+      }
+      vInp.value = '';
+    };
+    act.appendChild(bImpV); act.appendChild(vInp);
+  }
+
   if(curType.endsWith('_pdf')||curType.endsWith('_dwg')){
     const isP=curType.endsWith('_pdf'), inp=el('input'); inp.type='file'; inp.multiple=true; inp.style.display='none';
     const bB=el('button','btn bo',isP?'⚡ Пачка PDF':'⚡ Пачка DWG'); bB.onclick=()=>inp.click();
@@ -661,7 +722,7 @@ function renderWork() {
         const ft=el('div','aft'); ft.style.marginTop='auto'; ft.appendChild(el('span','bdg'+(r.status==='Подписано'?' ok':''),r.status||'В работе')); ft.appendChild(el('span','sp'));
         const bD=el('button','mbtn','🗑️'); bD.onclick=e=>{e.stopPropagation();if(confirm('Удалить акт?')){p.rec[curPath]=p.rec[curPath].filter(x=>x.id!==r.id);save();renderWork();}}; ft.appendChild(bD);
         c.appendChild(ft); c.onclick=()=>openMod(curType,r.id); grid.appendChild(c);
-      });
+      });  
       cont.appendChild(grid); return;
     }
     const tw=el('div','tw'), tbl=el('table'), thd=el('thead'), trh=el('tr'), sch=SCHEMAS[curType];
