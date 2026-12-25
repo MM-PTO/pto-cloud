@@ -64,7 +64,72 @@
     .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:48vh;overflow-y:auto;}
     .citem{border:2px solid var(--bd);border-radius:8px;padding:8px;cursor:pointer;font-size:12px;}
     .citem.sel{border-color:var(--ac);background:var(--acs);}
-  </style></head><body><aside class="sb"><div class="sbh"><div class="brand"><span>🔵 PTO Cloud (ОВиК / ВК)</span><button class="bic" id="btnMeta">⚙️ Шапка</button></div><div class="pbox"><select id="pSel"><option value="p1">ГБОУ Школа №1223 (ул. Михалковская, 13А)</option></select><button class="bic" id="btnNew">+ Новый</button></div></div><div class="tree" id="tree"></div><div class="sbf"><button class="bf" id="btnExp">💾 Бэкап</button><button class="bf" id="btnImp">📂 Загрузить</button><input id="impF" type="file" accept=".json" style="display: none;"></div></aside><main class="main"><div class="top"><div><div class="bc" id="bc"><span class="bcl">🏗️ ГБОУ Школа №1223 (ул. Михалковская, 13А)</span></div><div class="ttl"><button class="btn bo" id="btnBack" style="display: none;">← Назад</button><span id="ttl">🏗️ ГБОУ Школа №1223 (ул. Михалковская, 13А)</span></div></div><div style="display: flex; gap: 8px;"><button class="btn bo" id="btnInv">📋 Опись ИД</button><button class="btn bg" id="btnZip">📦 Собрать ИД</button><button class="btn bo" id="btnTheme">🌙</button></div></div><div class="wrap" id="wrap"></div></main><div class="mbg" id="modBg"><div class="mod"><div class="mhd"><span id="mTtl">📦 Сборка единого PDF-комплекта ИД</span><button id="mClose" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; font-size: 20px; cursor: pointer;">×</button></div><div class="mbd" id="mBd"><label style="font-weight: 700;">1. Выберите АОСР (если скан PDF не загружен, бланк сформируется автоматически):</label><div style="max-height: 175px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; background: var(--surf); display: flex; flex-direction: column; gap: 5px;"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📄 АОСР №ОВ-1 — Монтаж систем вентиляции (В1): Стакан монтажный но [Авто-бланк, Серт: 0]</span></label></div><label style="font-weight: 700; margin-top: 6px;">2. Выберите Исполнительную схему (PDF):</label><div style="max-height: 155px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; background: var(--surf); display: flex; flex-direction: column; gap: 5px;"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📐 Схема №П7 аксонометрия-Лист1 (П7)</span></label><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📐 Схема №П8 аксонометрия-Лист1 (П8)</span></label></div></div><div class="mft"><button class="btn bo" id="mCancel">Отмена</button><button class="btn bp" id="mSave">Сохранить</button></div></div></div><div class="mbg" id="cpBg" style="z-index: 110;"><div class="mod"><div class="mhd"><span id="cpTtl">📎 Выбор сертификатов текущего раздела</span><button id="cpClose" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; font-size: 20px; cursor: pointer;">×</button></div><div class="mbd" id="cpBd"><div class="cgrid" id="cpGrid"></div></div><div class="mft"><button class="btn bo" id="cpCancel">Отмена</button><button class="btn bp" id="cpApply">✓ Применить</button></div></div></div><script>
+  </style></head><body><!-- === ОКНО ВХОДА === -->
+<div id="authScreen" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at top,#1e2a45 0%,#0a0f1c 70%);display:flex;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#131a2a;border:1px solid #1f2a3d;border-radius:16px;padding:32px;width:380px;max-width:100%;box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);color:#e2e8f0;font-family:'Segoe UI',Roboto,sans-serif;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="width:52px;height:52px;border-radius:14px;background:#1e2a45;border:1px solid #2a3850;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px;">🔵</div>
+      <div style="font-size:20px;font-weight:700;letter-spacing:0.3px;">PTO Cloud</div>
+      <div style="font-size:12.5px;color:#94a3b8;margin-top:4px;">Рабочее пространство инженера ПТО</div>
+    </div>
+    <form id="authForm" style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label style="font-size:12px;font-weight:600;color:#94a3b8;">Логин</label>
+        <input id="authLogin" type="text" placeholder="Введите логин" required style="padding:10px 12px;border:1px solid #2a3850;border-radius:8px;background:#0e1729;color:#fff;font-size:13.5px;outline:none;">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <label style="font-size:12px;font-weight:600;color:#94a3b8;">Пароль</label>
+        <input id="authPass" type="password" placeholder="••••••••" required style="padding:10px 12px;border:1px solid #2a3850;border-radius:8px;background:#0e1729;color:#fff;font-size:13.5px;outline:none;">
+      </div>
+      <div id="authErr" style="display:none;color:#f87171;font-size:12px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);padding:8px 10px;border-radius:7px;text-align:center;">Неверный логин или пароль</div>
+      <button type="submit" style="margin-top:6px;padding:11px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;">Войти →</button>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  const USERS = {
+    'admin': { pass: '1234', role: '👤 admin' },
+    'pto': { pass: '1234', role: '👷 pto' }
+  };
+  const scr = document.getElementById('authScreen');
+  const applyUser = (role) => {
+    scr.style.display = 'none';
+    const topRight = document.querySelector('.top > div:last-child');
+    if (topRight && !document.getElementById('userBadge')) {
+      const badge = document.createElement('div');
+      badge.id = 'userBadge';
+      badge.style.cssText = 'display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:var(--surf);border:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--tx);';
+      badge.innerHTML = '<span>' + role + '</span><button id="btnLogout" title="Выйти" style="border:none;background:none;color:#ef4444;cursor:pointer;font-weight:700;font-size:12px;">Выйти</button>';
+      topRight.prepend(badge);
+      document.getElementById('btnLogout').onclick = () => {
+        sessionStorage.removeItem('pto_user_role');
+        badge.remove();
+        document.getElementById('authPass').value = '';
+        scr.style.display = 'flex';
+      };
+    }
+  };
+  const savedRole = sessionStorage.getItem('pto_user_role');
+  if (savedRole) window.addEventListener('DOMContentLoaded', () => applyUser(savedRole));
+
+  document.getElementById('authForm').onsubmit = function(e) {
+    e.preventDefault();
+    const l = document.getElementById('authLogin').value.trim().toLowerCase();
+    const p = document.getElementById('authPass').value.trim();
+    if (USERS[l] && USERS[l].pass === p) {
+      document.getElementById('authErr').style.display = 'none';
+      sessionStorage.setItem('pto_user_role', USERS[l].role);
+      applyUser(USERS[l].role);
+    } else {
+      document.getElementById('authErr').style.display = 'block';
+    }
+  };
+})();
+</script>
+<!-- === КОНЕЦ ОКНА ВХОДА === -->
+
+      <aside class="sb"><div class="sbh"><div class="brand"><span>🔵 PTO Cloud (ОВиК / ВК)</span><button class="bic" id="btnMeta">⚙️ Шапка</button></div><div class="pbox"><select id="pSel"><option value="p1">ГБОУ Школа №1223 (ул. Михалковская, 13А)</option></select><button class="bic" id="btnNew">+ Новый</button></div></div><div class="tree" id="tree"></div><div class="sbf"><button class="bf" id="btnExp">💾 Бэкап</button><button class="bf" id="btnImp">📂 Загрузить</button><input id="impF" type="file" accept=".json" style="display: none;"></div></aside><main class="main"><div class="top"><div><div class="bc" id="bc"><span class="bcl">🏗️ ГБОУ Школа №1223 (ул. Михалковская, 13А)</span></div><div class="ttl"><button class="btn bo" id="btnBack" style="display: none;">← Назад</button><span id="ttl">🏗️ ГБОУ Школа №1223 (ул. Михалковская, 13А)</span></div></div><div style="display: flex; gap: 8px;"><button class="btn bo" id="btnInv">📋 Опись ИД</button><button class="btn bg" id="btnZip">📦 Собрать ИД</button><button class="btn bo" id="btnTheme">🌙</button></div></div><div class="wrap" id="wrap"></div></main><div class="mbg" id="modBg"><div class="mod"><div class="mhd"><span id="mTtl">📦 Сборка единого PDF-комплекта ИД</span><button id="mClose" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; font-size: 20px; cursor: pointer;">×</button></div><div class="mbd" id="mBd"><label style="font-weight: 700;">1. Выберите АОСР (если скан PDF не загружен, бланк сформируется автоматически):</label><div style="max-height: 175px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; background: var(--surf); display: flex; flex-direction: column; gap: 5px;"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📄 АОСР №ОВ-1 — Монтаж систем вентиляции (В1): Стакан монтажный но [Авто-бланк, Серт: 0]</span></label></div><label style="font-weight: 700; margin-top: 6px;">2. Выберите Исполнительную схему (PDF):</label><div style="max-height: 155px; overflow-y: auto; border: 1px solid var(--bd); border-radius: 8px; padding: 8px; background: var(--surf); display: flex; flex-direction: column; gap: 5px;"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📐 Схема №П7 аксонометрия-Лист1 (П7)</span></label><label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px;"><input type="checkbox"><span>📐 Схема №П8 аксонометрия-Лист1 (П8)</span></label></div></div><div class="mft"><button class="btn bo" id="mCancel">Отмена</button><button class="btn bp" id="mSave">Сохранить</button></div></div></div><div class="mbg" id="cpBg" style="z-index: 110;"><div class="mod"><div class="mhd"><span id="cpTtl">📎 Выбор сертификатов текущего раздела</span><button id="cpClose" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: none; font-size: 20px; cursor: pointer;">×</button></div><div class="mbd" id="cpBd"><div class="cgrid" id="cpGrid"></div></div><div class="mft"><button class="btn bo" id="cpCancel">Отмена</button><button class="btn bp" id="cpApply">✓ Применить</button></div></div></div><script>
 function ensurePdfLib() {
   return new Promise((res, rej) => {
     if (window.PDFLib) return res(window.PDFLib);
