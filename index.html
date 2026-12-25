@@ -640,21 +640,22 @@ const bDel=el('button','btn','🗑️ Удалить выбранные');bDel.i
       const f=ev.target.files[0]; if(!f)return;
       try {
         let rowsData = [];
-        if(f.name.toLowerCase().endsWith('.csv')){
+           if(f.name.toLowerCase().endsWith('.csv')){
           const buf = await f.arrayBuffer();
           let txt = new TextDecoder('utf-8').decode(buf);
-          if(txt.includes('')) txt = new TextDecoder('windows-1251').decode(buf);
+          if(txt.indexOf('\uFFFD') > -1 || !/[а-яА-ЯёЁ]/.test(txt)) txt = new TextDecoder('windows-1251').decode(buf);
           const sep = txt.indexOf(';') > -1 ? ';' : ',';
           rowsData = txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(sep).map(c=>c.replace(/^"|"$/g,'').trim()));
         } else {
           if(!window.XLSX){
             await new Promise((res,rej)=>{
               const s=document.createElement('script');
-              s.src='https://sheetjs.com';
-              s.onload=res; s.onerror=()=>rej(new Error('Не удалось загрузить парсер Excel. Сохраните файл как CSV (разделители - запятые).'));
+              s.src='https://cloudflare.com';
+              s.onload=res; s.onerror=()=>rej(new Error('Нет интернета для загрузки библиотеки Excel. Сохраните файл как CSV (разделители - запятые).'));
               document.head.appendChild(s);
             });
           }
+
           const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
           const ws = wb.Sheets[wb.SheetNames[0]];
           rowsData = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
